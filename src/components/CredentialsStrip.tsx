@@ -5,7 +5,7 @@ export function CredentialsStrip() {
   return (
     <section className="border-b border-slate-800/80 bg-[#090d16] py-5">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OFFERS_AND_CREDENTIALS.map((item) => {
             const isOffer = item.type === 'Job Offer';
             return (
@@ -18,7 +18,7 @@ export function CredentialsStrip() {
                 ) : (
                   <GitPullRequest className="h-4 w-4 shrink-0 text-emerald-400" />
                 )}
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-sm font-semibold text-white">
                     {item.org}
                   </span>

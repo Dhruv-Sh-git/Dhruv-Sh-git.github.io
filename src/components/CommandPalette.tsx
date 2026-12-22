@@ -38,7 +38,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     () => [
       {
         id: 'nav-oss',
-        label: 'Jump to Open Source (Microsoft & NVIDIA)',
+        label: 'Jump to Open Source (Apache, Kubernetes, Microsoft, NVIDIA)',
         category: 'Navigation',
         hint: '#open-source',
         action: () => {

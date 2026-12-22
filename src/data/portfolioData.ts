@@ -4,7 +4,7 @@ export const PROFILE = {
   role: 'Full-Stack & AI Systems Engineer',
   headline: 'Full-Stack & AI Systems Engineer.',
   subheadline:
-    'I build distributed multi-agent backends on AWS, ship production React & FastAPI systems, and contribute upstream to Microsoft Agent Framework and NVIDIA NeMo Agent. Incoming offers from Fidelity International & Roinet Solutions (Forward Deployed Engineer).',
+    'I build distributed multi-agent backends on AWS, ship production React & FastAPI systems, and contribute upstream to Apache Iceberg, Kubernetes SIGs, Microsoft Agent Framework, and NVIDIA NeMo Relay. Incoming offers from Fidelity International & Roinet Solutions (Forward Deployed Engineer).',
   email: 'dhruvshaswat25@gmail.com',
   phone: '+91 7462077714',
   location: 'BIT Mesra, India',
@@ -22,7 +22,154 @@ export const PROFILE = {
   },
 };
 
+// Merged upstream PRs only. Counts shown on the site are derived from these lists.
+export const OPEN_SOURCE_CONTRIBUTIONS = [
+  {
+    repo: 'apache/iceberg-python',
+    title: 'Apache Iceberg (PyIceberg)',
+    language: 'Python',
+    summary:
+      'Fixes to the Python implementation of the Iceberg table format: nanosecond timestamp filters, upsert column matching, metadata discovery, schema validation, CLI output, and test and type-checking coverage.',
+    mergedPrs: [
+      { number: 4921, title: 'Match the Parquet uncompressed codec name case-insensitively' },
+      { number: 4913, title: 'Resolve upsert join columns case-insensitively' },
+      { number: 4907, title: 'Find gzip metadata files from a numeric version hint' },
+      { number: 4869, title: 'Re-enable the incompatible-method-override ty rule' },
+      { number: 4868, title: 'Return Self from Catalog.__enter__' },
+      { number: 4833, title: 'Close SQL catalogs in tests and stop ignoring unclosed databases' },
+      { number: 4830, title: 'Reject non-null defaults for unknown, geometry and geography' },
+      { number: 4829, title: 'Cover a position delete before the latest snapshot on retry' },
+      { number: 4828, title: 'Support row filters on nanosecond timestamp columns' },
+      { number: 4767, title: 'Run the CLI describe table tests' },
+      { number: 4766, title: 'Print the files of a table with --output json' },
+      { number: 4753, title: 'Render timestamp_ns identity partition values as ISO timestamps' },
+    ],
+  },
+  {
+    repo: 'kubernetes-sigs/inference-perf',
+    title: 'Kubernetes SIGs inference-perf',
+    language: 'Python',
+    summary:
+      'Fixes to the Kubernetes SIGs benchmarking tool for GenAI inference: token accounting, load-stage validation, config output, exit codes, and Windows support.',
+    mergedPrs: [
+      { number: 1253, title: 'Skip configured-stage validation for load sweeps' },
+      { number: 1251, title: 'Serialize load stages in printed config' },
+      { number: 1250, title: 'Correct the concurrent-stage rate warning' },
+      { number: 1244, title: 'Return a non-zero exit code when analysis fails' },
+      { number: 1242, title: 'Fix synthetic theme loading encoding on Windows' },
+      { number: 1236, title: 'Fix Anthropic cached prompt token accounting' },
+      { number: 1235, title: 'Fix mock client request body serialization' },
+      { number: 1233, title: 'Fix session metadata recording in the mock client' },
+    ],
+  },
+  {
+    repo: 'microsoft/agent-framework',
+    title: 'Microsoft Agent Framework',
+    language: 'Python',
+    summary:
+      'Fixes to Microsoft’s framework for building and orchestrating AI agents: evaluator correctness, AG-UI error events, Ollama streaming, hosted tool conversion, and Purview caching.',
+    mergedPrs: [
+      { number: 10258, title: 'Prevent keyword argument collision when model is passed in client_kwargs' },
+      { number: 10257, title: 'Fix Purview cache size accounting when replacing entries' },
+      { number: 10198, title: 'Preserve server error codes in AG-UI RUN_ERROR events' },
+      { number: 10180, title: 'Fail assert_score_at_least when the evaluator filter matches no scores' },
+      { number: 10176, title: 'Reject non-boolean passed values when score is present in evaluator dict' },
+      { number: 9789, title: 'Convert nested SDK models in hosted tool sanitization' },
+      { number: 9763, title: 'Fix Ollama streaming finish reason for tool calls' },
+    ],
+  },
+  {
+    repo: 'NVIDIA/NeMo-Relay',
+    title: 'NVIDIA NeMo Relay',
+    language: 'Rust',
+    summary:
+      'Fixes to NVIDIA’s multi-language agent runtime: PII redaction of cloud keys, IPv6 addresses and URLs, and finish-reason mapping for Gemini and Anthropic models.',
+    mergedPrs: [
+      { number: 2182, title: 'Leave punctuation after a URL in the text during PII redaction' },
+      { number: 2179, title: 'Map Anthropic model_context_window_exceeded to length' },
+      { number: 2177, title: 'Support PII redaction profiles in the binding config helpers' },
+      { number: 2170, title: 'Use normalized finish reasons for unmapped values' },
+      { number: 2168, title: 'Match IPv6 addresses with embedded IPv4' },
+      { number: 2154, title: 'Map Gemini finish reasons in the LangChain integration' },
+      { number: 2144, title: 'Match base64 cloud keys with symbol edges' },
+    ],
+  },
+  {
+    repo: 'aws-powertools/powertools-lambda-typescript',
+    title: 'Powertools for AWS Lambda',
+    language: 'TypeScript',
+    summary:
+      'Fixes to the AWS serverless developer toolkit: environment variable error reporting and JSON Schema validation with a reused Ajv instance.',
+    mergedPrs: [
+      { number: 6116, title: 'Skip external refs already added to a reused Ajv instance' },
+      { number: 6091, title: 'Report missing required number and boolean env vars' },
+    ],
+  },
+  {
+    repo: 'Automattic/mongoose',
+    title: 'Mongoose',
+    language: 'JavaScript',
+    summary:
+      'Fixed getters being skipped on map values when converting MongoDB documents to plain objects.',
+    mergedPrs: [
+      { number: 16870, title: 'Apply getters to map values in toObject({ getters: true })' },
+    ],
+  },
+  {
+    repo: 'huggingface/huggingface_hub',
+    title: 'Hugging Face Hub',
+    language: 'Python',
+    summary:
+      'Removed a false cache warning in the official Python client and CLI for the Hugging Face Hub.',
+    mergedPrs: [
+      { number: 5641, title: 'Don’t warn on repo folders holding only marker folders' },
+    ],
+  },
+  {
+    repo: 'comet-ml/opik',
+    title: 'Comet Opik',
+    language: 'TypeScript',
+    summary:
+      'Added table previews for CSV attachments to the frontend of the LLM observability and evaluation platform.',
+    mergedPrs: [
+      { number: 10416, title: 'Preview CSV attachments as a table' },
+    ],
+  },
+];
+
+export const MERGED_PR_COUNT = OPEN_SOURCE_CONTRIBUTIONS.reduce(
+  (total, project) => total + project.mergedPrs.length,
+  0,
+);
+
+// Projects with open PRs and nothing merged yet. Move one up once a PR lands.
+export const OPEN_SOURCE_IN_REVIEW = [
+  { name: 'Kubernetes', repo: 'kubernetes/kubernetes' },
+  { name: 'Kubespray', repo: 'kubernetes-sigs/kubespray' },
+  { name: 'Apache Airflow', repo: 'apache/airflow' },
+  { name: 'Apache Polaris', repo: 'apache/polaris' },
+  { name: 'OpenTelemetry Collector', repo: 'open-telemetry/opentelemetry-collector-contrib' },
+  { name: 'Jaeger', repo: 'jaegertracing/jaeger' },
+  { name: 'Jaeger UI', repo: 'jaegertracing/jaeger-ui' },
+  { name: 'Kubeflow Trainer', repo: 'kubeflow/trainer' },
+  { name: 'Kubeflow Hub', repo: 'kubeflow/hub' },
+  { name: 'OpenKruise', repo: 'openkruise/kruise' },
+  { name: 'Meshery', repo: 'meshery/meshery' },
+  { name: 'NVIDIA NemoClaw', repo: 'NVIDIA/NemoClaw' },
+  { name: 'NVIDIA Nomos', repo: 'NVIDIA/Nomos' },
+  { name: 'Microsoft PyRIT', repo: 'microsoft/PyRIT' },
+  { name: 'Agent Governance Toolkit', repo: 'microsoft/agent-governance-toolkit' },
+  { name: 'Google Cloud k8s-aibom', repo: 'GoogleCloudPlatform/k8s-aibom' },
+  { name: 'SymPy', repo: 'sympy/sympy' },
+  { name: 'OpenClaw', repo: 'openclaw/openclaw' },
+];
+
 export const TELEMETRY_METRICS = [
+  {
+    label: 'Merged Upstream PRs',
+    value: `${MERGED_PR_COUNT}`,
+    detail: `Across ${OPEN_SOURCE_CONTRIBUTIONS.length} open-source projects`,
+  },
   { label: 'DSA Problems Solved', value: '1,000+', detail: 'Codolio Verified' },
   { label: 'LeetCode Knight', value: '1912', detail: 'Global Rank 473 (BW 162)' },
   { label: 'Codeforces Specialist', value: '1448', detail: 'Global Rank 926 (R1069)' },
@@ -46,59 +193,31 @@ export const OFFERS_AND_CREDENTIALS = [
   },
   {
     type: 'Open Source',
+    org: 'Apache Iceberg',
+    tag: '12 Merged PRs',
+    accent: 'cyan',
+    description: 'Merged upstream pull requests into PyIceberg, the Python implementation of Apache Iceberg.',
+  },
+  {
+    type: 'Open Source',
+    org: 'Kubernetes SIGs',
+    tag: '8 Merged PRs',
+    accent: 'indigo',
+    description: 'Merged upstream pull requests into inference-perf, the GenAI inference benchmarking tool.',
+  },
+  {
+    type: 'Open Source',
     org: 'Microsoft Agent Framework',
-    tag: 'Merged PRs',
+    tag: '7 Merged PRs',
     accent: 'indigo',
     description: 'Merged upstream pull requests into Microsoft’s multi-agent orchestration framework.',
   },
   {
     type: 'Open Source',
-    org: 'NVIDIA NeMo Agent',
-    tag: 'Active Contributor',
+    org: 'NVIDIA NeMo Relay',
+    tag: '7 Merged PRs',
     accent: 'emerald',
-    description: 'Contributing to NVIDIA’s agentic AI toolkit, evaluation workflows, and ecosystem.',
-  },
-];
-
-export const OPEN_SOURCE_CONTRIBUTIONS = [
-  {
-    repo: 'microsoft/agent-framework',
-    title: 'Microsoft Agent Framework',
-    status: 'Merged PRs',
-    badgeColor: 'cyan',
-    summary:
-      'Contributed merged pull requests to Microsoft’s flagship open-source framework for building, orchestrating, and deploying multi-agent AI workflows.',
-    highlights: [
-      'Collaborated with core maintainers through upstream code reviews and CI/CD test suites.',
-      'Improved agent workflow reliability, developer ergonomics, and framework correctness.',
-    ],
-    url: 'https://github.com/Dhruv-Sh-git',
-  },
-  {
-    repo: 'NVIDIA/NeMo-Agent',
-    title: 'NVIDIA NeMo Agent',
-    status: 'Contributor',
-    badgeColor: 'emerald',
-    summary:
-      'Contributing to NVIDIA’s open-source NeMo Agent ecosystem focused on scalable enterprise agentic pipelines, profiling, and tool integration.',
-    highlights: [
-      'Exploring and contributing to agent orchestration, evaluation, and observability modules.',
-      'Bridging production multi-agent architecture lessons from AgentflowAI into open-source tooling.',
-    ],
-    url: 'https://github.com/Dhruv-Sh-git',
-  },
-  {
-    repo: 'github.com/Dhruv-Sh-git',
-    title: 'Ecosystem & Community Tooling',
-    status: 'Active',
-    badgeColor: 'indigo',
-    summary:
-      'Building and maintaining full-stack, AI-agent, and competitive-programming repositories while mentoring student developers.',
-    highlights: [
-      'Directed a 10+ member developer team for Robolution, BIT Mesra’s official robotics platform.',
-      'Organized technical workshops and hackathons for 150+ engineering students.',
-    ],
-    url: 'https://github.com/Dhruv-Sh-git',
+    description: 'Merged upstream pull requests into NVIDIA’s multi-language agent runtime.',
   },
 ];
 

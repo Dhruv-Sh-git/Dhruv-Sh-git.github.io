@@ -34,7 +34,7 @@ export function ContactFooter() {
                 Get in touch.
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
-                Always up for talking distributed systems, multi-agent engineering, or open-source work on Microsoft Agent Framework and NVIDIA NeMo Agent.
+                Always up for talking distributed systems, multi-agent engineering, or open-source work on projects like Apache Iceberg, Microsoft Agent Framework, and NVIDIA NeMo Relay.
               </p>
             </div>
 
