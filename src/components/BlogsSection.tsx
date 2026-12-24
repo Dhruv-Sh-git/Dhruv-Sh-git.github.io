@@ -243,6 +243,20 @@ function BlogReaderModal({
           </div>
 
           <footer className="mt-8 border-t border-slate-800 pt-5">
+            {post.source && (
+              <p className="mb-4 text-sm text-slate-400">
+                Original article:{' '}
+                <a
+                  href={post.source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sky-300 hover:text-sky-200"
+                >
+                  {post.source.label}
+                  <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
+                </a>
+              </p>
+            )}
             <div className="flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
                 <span

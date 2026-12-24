@@ -4,7 +4,7 @@ export const PROFILE = {
   role: 'Full-Stack & AI Systems Engineer',
   headline: 'Full-Stack & AI Systems Engineer.',
   subheadline:
-    'I build distributed multi-agent backends on AWS, ship production React & FastAPI systems, and contribute upstream to Apache Iceberg, Kubernetes SIGs, Microsoft Agent Framework, and NVIDIA NeMo Relay. Incoming offers from Fidelity International & Roinet Solutions (Forward Deployed Engineer).',
+    'I build distributed multi-agent backends on AWS, ship production React & FastAPI systems, and contribute upstream to Apache Iceberg, Kubernetes SIGs, Microsoft Agent Framework, and NVIDIA NeMo Relay. I have also received job offers from Fidelity International and Roinet Solutions.',
   email: 'dhruvshaswat25@gmail.com',
   phone: '+91 7462077714',
   location: 'BIT Mesra, India',
@@ -29,11 +29,16 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
     title: 'Apache Iceberg (PyIceberg)',
     language: 'Python',
     summary:
-      'Fixes to the Python implementation of the Iceberg table format: nanosecond timestamp filters, upsert column matching, metadata discovery, schema validation, CLI output, and test and type-checking coverage.',
+      'Fixes to the Python implementation of the Iceberg table format: nanosecond timestamp filters, upsert key matching, snapshot retention, metadata discovery and validation, CLI output, and test and type-checking coverage.',
     mergedPrs: [
+      { number: 4934, title: 'Keep the snapshots that branch retention keeps in expire_snapshots().older_than' },
+      { number: 4927, title: 'Reject table metadata whose main branch is not the current snapshot' },
       { number: 4921, title: 'Match the Parquet uncompressed codec name case-insensitively' },
+      { number: 4917, title: 'Accept Java’s Avro compression codec names in any case' },
       { number: 4913, title: 'Resolve upsert join columns case-insensitively' },
       { number: 4907, title: 'Find gzip metadata files from a numeric version hint' },
+      { number: 4903, title: 'Group NaN and signed zero partitions like Java in inspect.partitions' },
+      { number: 4901, title: 'Match NaN join keys in upsert' },
       { number: 4869, title: 'Re-enable the incompatible-method-override ty rule' },
       { number: 4868, title: 'Return Self from Catalog.__enter__' },
       { number: 4833, title: 'Close SQL catalogs in tests and stop ignoring unclosed databases' },
@@ -50,8 +55,10 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
     title: 'Kubernetes SIGs inference-perf',
     language: 'Python',
     summary:
-      'Fixes to the Kubernetes SIGs benchmarking tool for GenAI inference: token accounting, load-stage validation, config output, exit codes, and Windows support.',
+      'Fixes to the Kubernetes SIGs benchmarking tool for GenAI inference: token accounting, load-stage validation, trace replay, CLI flags, exit codes, and Windows support.',
     mergedPrs: [
+      { number: 1288, title: 'Reject invalid boolean flag values instead of reading them as false' },
+      { number: 1284, title: 'Fix Azure trace replay start time initialization from first valid timestamp' },
       { number: 1253, title: 'Skip configured-stage validation for load sweeps' },
       { number: 1251, title: 'Serialize load stages in printed config' },
       { number: 1250, title: 'Correct the concurrent-stage rate warning' },
@@ -83,8 +90,10 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
     title: 'NVIDIA NeMo Relay',
     language: 'Rust',
     summary:
-      'Fixes to NVIDIA’s multi-language agent runtime: PII redaction of cloud keys, IPv6 addresses and URLs, and finish-reason mapping for Gemini and Anthropic models.',
+      'Fixes to NVIDIA’s multi-language agent runtime: PII redaction of cloud keys, IPv6 addresses and URLs, and finish-reason mapping for Gemini, Anthropic, and Cohere models.',
     mergedPrs: [
+      { number: 2264, title: 'Stop the IPv6 detector matching inside identifiers' },
+      { number: 2259, title: 'Map OCI Cohere ERROR_TOXIC and ERROR_LIMIT finish reasons' },
       { number: 2182, title: 'Leave punctuation after a URL in the text during PII redaction' },
       { number: 2179, title: 'Map Anthropic model_context_window_exceeded to length' },
       { number: 2177, title: 'Support PII redaction profiles in the binding config helpers' },
@@ -99,10 +108,23 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
     title: 'Powertools for AWS Lambda',
     language: 'TypeScript',
     summary:
-      'Fixes to the AWS serverless developer toolkit: environment variable error reporting and JSON Schema validation with a reused Ajv instance.',
+      'Fixes to the AWS serverless developer toolkit: environment variable parsing, strict equality checks, and JSON Schema validation with a reused Ajv instance.',
     mergedPrs: [
+      { number: 6137, title: 'Compare keys missing from one object in isStrictEqual' },
+      { number: 6131, title: 'Treat empty values as unset in getNumberFromEnv' },
       { number: 6116, title: 'Skip external refs already added to a reused Ajv instance' },
       { number: 6091, title: 'Report missing required number and boolean env vars' },
+    ],
+  },
+  {
+    repo: 'comet-ml/opik',
+    title: 'Comet Opik',
+    language: 'TypeScript',
+    summary:
+      'Added CSV table previews and a hide-null-values toggle for traces to the frontend of the LLM observability and evaluation platform.',
+    mergedPrs: [
+      { number: 10416, title: 'Preview CSV attachments as a table' },
+      { number: 10394, title: 'Add a toggle to hide null values in trace input, output and metadata' },
     ],
   },
   {
@@ -126,13 +148,23 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
     ],
   },
   {
-    repo: 'comet-ml/opik',
-    title: 'Comet Opik',
-    language: 'TypeScript',
+    repo: 'kubernetes-sigs/kubespray',
+    title: 'Kubespray',
+    language: 'Python',
     summary:
-      'Added table previews for CSV attachments to the frontend of the LLM observability and evaluation platform.',
+      'Fixed the Terraform inventory script adding a bogus metadata variable and host group to every OpenStack host.',
     mergedPrs: [
-      { number: 10416, title: 'Preview CSV attachments as a table' },
+      { number: 13899, title: 'Skip map count keys in the OpenStack inventory' },
+    ],
+  },
+  {
+    repo: 'GoogleCloudPlatform/k8s-aibom',
+    title: 'Google Cloud k8s-aibom',
+    language: 'Go',
+    summary:
+      'Added runtime detection for Seldon’s MLServer to the tool that generates AI bills of materials for Kubernetes workloads.',
+    mergedPrs: [
+      { number: 483, title: 'Detect the seldonio/mlserver inference server' },
     ],
   },
 ];
@@ -142,10 +174,14 @@ export const MERGED_PR_COUNT = OPEN_SOURCE_CONTRIBUTIONS.reduce(
   0,
 );
 
+const mergedTag = (repo: string) => {
+  const project = OPEN_SOURCE_CONTRIBUTIONS.find((item) => item.repo === repo);
+  return `${project?.mergedPrs.length ?? 0} Merged PRs`;
+};
+
 // Projects with open PRs and nothing merged yet. Move one up once a PR lands.
 export const OPEN_SOURCE_IN_REVIEW = [
   { name: 'Kubernetes', repo: 'kubernetes/kubernetes' },
-  { name: 'Kubespray', repo: 'kubernetes-sigs/kubespray' },
   { name: 'Apache Airflow', repo: 'apache/airflow' },
   { name: 'Apache Polaris', repo: 'apache/polaris' },
   { name: 'OpenTelemetry Collector', repo: 'open-telemetry/opentelemetry-collector-contrib' },
@@ -159,7 +195,7 @@ export const OPEN_SOURCE_IN_REVIEW = [
   { name: 'NVIDIA Nomos', repo: 'NVIDIA/Nomos' },
   { name: 'Microsoft PyRIT', repo: 'microsoft/PyRIT' },
   { name: 'Agent Governance Toolkit', repo: 'microsoft/agent-governance-toolkit' },
-  { name: 'Google Cloud k8s-aibom', repo: 'GoogleCloudPlatform/k8s-aibom' },
+  { name: 'Google ADK', repo: 'google/adk-python' },
   { name: 'SymPy', repo: 'sympy/sympy' },
   { name: 'OpenClaw', repo: 'openclaw/openclaw' },
 ];
@@ -180,42 +216,42 @@ export const OFFERS_AND_CREDENTIALS = [
   {
     type: 'Job Offer',
     org: 'Fidelity International',
-    tag: 'Offer Secured',
+    tag: 'Job offer received',
     accent: 'cyan',
-    description: 'Received full-time technology offer from a global investment & financial services leader.',
+    description: 'Received a full-time technology job offer from a global investment & financial services leader.',
   },
   {
     type: 'Job Offer',
     org: 'Roinet Solutions',
-    tag: 'Forward Deployed Engineer',
+    tag: 'Job offer received (Forward Deployed Engineer)',
     accent: 'emerald',
-    description: 'Received Forward Deployed Engineer offer recognizing full-stack systems and production problem-solving rigor.',
+    description: 'Received a job offer for a Forward Deployed Engineer role, recognizing full-stack systems and production problem-solving rigor.',
   },
   {
     type: 'Open Source',
     org: 'Apache Iceberg',
-    tag: '12 Merged PRs',
+    tag: mergedTag('apache/iceberg-python'),
     accent: 'cyan',
     description: 'Merged upstream pull requests into PyIceberg, the Python implementation of Apache Iceberg.',
   },
   {
     type: 'Open Source',
     org: 'Kubernetes SIGs',
-    tag: '8 Merged PRs',
+    tag: mergedTag('kubernetes-sigs/inference-perf'),
     accent: 'indigo',
     description: 'Merged upstream pull requests into inference-perf, the GenAI inference benchmarking tool.',
   },
   {
     type: 'Open Source',
     org: 'Microsoft Agent Framework',
-    tag: '7 Merged PRs',
+    tag: mergedTag('microsoft/agent-framework'),
     accent: 'indigo',
     description: 'Merged upstream pull requests into Microsoft’s multi-agent orchestration framework.',
   },
   {
     type: 'Open Source',
     org: 'NVIDIA NeMo Relay',
-    tag: '7 Merged PRs',
+    tag: mergedTag('NVIDIA/NeMo-Relay'),
     accent: 'emerald',
     description: 'Merged upstream pull requests into NVIDIA’s multi-language agent runtime.',
   },
