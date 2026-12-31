@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Play, RotateCcw, Shield, Zap } from 'lucide-react';
+import { Play, RotateCcw, Shield } from 'lucide-react';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { addStudioLights, createStage, INK } from './stage';
 
 type PacketKind = 'cache' | 'agent' | 'ddos';
 
@@ -17,8 +19,8 @@ const ROUND_SECONDS = 30;
 const BEST_SCORE_KEY = 'dhruv_gateway_best_score';
 
 /**
- * Playable 3D Three.js Mini-Game: "Gateway Router // Packet Dispatch"
- * Click directly on the 3D lanes, use Lane 1/2/3 buttons, or A/D / Arrow keys.
+ * A 30 second game modelled on AgentflowAI's gateway: move the router across
+ * three lanes with a click, the lane buttons, A / D or the arrow keys.
  */
 export function PacketRouterGame() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -38,13 +40,14 @@ export function PacketRouterGame() {
   const [activeLane, setActiveLane] = useState(1);
   const [shieldActive, setShieldActive] = useState(false);
   const [shieldCooldown, setShieldCooldown] = useState(false);
-  const [lastEvent, setLastEvent] = useState('Standby — hit Start to route traffic');
+  const [lastEvent, setLastEvent] = useState('Press start to route traffic');
 
   const phaseRef = useRef(phase);
   const laneRef = useRef(activeLane);
   const shieldRef = useRef(shieldActive);
   const streakRef = useRef(streak);
   const spawnTimerRef = useRef(0);
+  const invalidateRef = useRef<() => void>(() => {});
 
   phaseRef.current = phase;
   laneRef.current = activeLane;
@@ -62,7 +65,7 @@ export function PacketRouterGame() {
     shieldRef.current = true;
     setShieldActive(true);
     setShieldCooldown(true);
-    setLastEvent('RATE LIMITER SHIELD ACTIVE (1.2s)');
+    setLastEvent('Rate limiter shield up for 1.2s');
     window.setTimeout(() => {
       shieldRef.current = false;
       setShieldActive(false);
@@ -84,7 +87,7 @@ export function PacketRouterGame() {
     setActiveLane(1);
     setShieldActive(false);
     setShieldCooldown(false);
-    setLastEvent('LIVE: Click 3D lanes, buttons, or press A / D');
+    setLastEvent('Live: click a lane or press A / D');
     setPhase('playing');
   }, []);
 
@@ -146,164 +149,102 @@ export function PacketRouterGame() {
     else selectLane(1);
   };
 
-  // Three.js WebGL Engine
+  // Scene
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: false,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      return;
-    }
+    const stage = createStage(container, {
+      fov: 52,
+      background: INK.deep,
+      onResize: (_w, _h, camera) => {
+        camera.position.set(0, 4.3, 7.1);
+        camera.lookAt(0, 0.1, -3.5);
+      },
+      onFrame: (dt) => frame(dt),
+    });
+    if (!stage) return;
+    const { scene } = stage;
+    scene.fog = new THREE.Fog(INK.deep, 9, 24);
+    addStudioLights(scene);
 
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070b14, 0.035);
-
-    const camera = new THREE.PerspectiveCamera(
-      52,
-      container.clientWidth / Math.max(container.clientHeight, 1),
-      0.1,
-      100
-    );
-    camera.position.set(0, 4.3, 7.1);
-    camera.lookAt(0, 0.1, -3.5);
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setClearColor(0x070b14, 1);
-    container.appendChild(renderer.domElement);
-
-    // Subtle floor grid
-    const grid = new THREE.GridHelper(28, 28, 0x1e293b, 0x0f172a);
-    grid.position.set(0, -0.38, -6);
-    scene.add(grid);
-
-    // 3 Lane Floor Strips + Rails
-    const stripGeo = new THREE.PlaneGeometry(1.5, 22);
-    stripGeo.rotateX(-Math.PI / 2);
-    const laneStrips: THREE.Mesh[] = [];
-    for (let i = 0; i < 3; i++) {
-      const stripMat = new THREE.MeshBasicMaterial({
-        color: i === 1 ? 0x38bdf8 : 0x1e293b,
-        transparent: true,
-        opacity: i === 1 ? 0.16 : 0.08,
-      });
-      const strip = new THREE.Mesh(stripGeo, stripMat);
-      strip.position.set(LANE_X[i], -0.36, -6.5);
+    // Three lanes, the active one a step lighter.
+    const stripGeo = new THREE.BoxGeometry(1.7, 0.08, 24);
+    const laneStrips = LANE_X.map((x) => {
+      const strip = new THREE.Mesh(
+        stripGeo,
+        new THREE.MeshStandardMaterial({ color: INK.raised, roughness: 0.85 }),
+      );
+      strip.position.set(x, -0.42, -7.5);
       scene.add(strip);
-      laneStrips.push(strip);
-    }
+      return strip;
+    });
 
-    // Gateway finish line bar
-    const lineGeo = new THREE.BoxGeometry(7.2, 0.06, 0.12);
-    const lineMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const gatewayLine = new THREE.Mesh(lineGeo, lineMat);
-    gatewayLine.position.set(0, -0.33, 3.0);
+    // The gateway line packets are judged on.
+    const gatewayLine = new THREE.Mesh(
+      new THREE.BoxGeometry(6.4, 0.04, 0.06),
+      new THREE.MeshBasicMaterial({ color: INK.mist }),
+    );
+    gatewayLine.position.set(0, -0.36, 3.0);
     scene.add(gatewayLine);
 
-    // Player Gateway Router Switch
-    const playerGeo = new THREE.BoxGeometry(1.3, 0.38, 0.78);
-    const playerMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const playerMesh = new THREE.Mesh(playerGeo, playerMat);
+    // The router the player moves.
+    const playerMat = new THREE.MeshStandardMaterial({ color: INK.fg, roughness: 0.35 });
+    const playerMesh = new THREE.Mesh(new RoundedBoxGeometry(1.3, 0.38, 0.78, 4, 0.08), playerMat);
     playerMesh.position.set(LANE_X[1], -0.08, 3.0);
     scene.add(playerMesh);
 
-    const playerWire = new THREE.LineSegments(
-      new THREE.WireframeGeometry(playerGeo),
-      new THREE.LineBasicMaterial({ color: 0xe0f2fe })
-    );
-    playerMesh.add(playerWire);
-
-    // Shield ring
-    const shieldGeo = new THREE.TorusGeometry(0.95, 0.05, 8, 32);
-    const shieldMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
+    const shieldMat = new THREE.MeshStandardMaterial({
+      color: INK.pos,
+      emissive: INK.pos,
+      emissiveIntensity: 0.5,
       transparent: true,
-      opacity: 0.0,
+      opacity: 0,
     });
-    const shieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+    const shieldMesh = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 8, 40), shieldMat);
     shieldMesh.rotation.x = Math.PI / 2;
     playerMesh.add(shieldMesh);
 
-    // Shared geometries for packets
-    const cacheGeo = new THREE.OctahedronGeometry(0.45, 0);
-    const agentGeo = new THREE.BoxGeometry(0.7, 0.7, 0.7);
-    const ddosGeo = new THREE.TetrahedronGeometry(0.55, 0);
+    const packetGeo: Record<PacketKind, THREE.BufferGeometry> = {
+      cache: new THREE.OctahedronGeometry(0.42, 0),
+      agent: new RoundedBoxGeometry(0.62, 0.62, 0.62, 3, 0.08),
+      ddos: new THREE.TetrahedronGeometry(0.52, 0),
+    };
+    const packetMat: Record<PacketKind, THREE.MeshStandardMaterial> = {
+      cache: new THREE.MeshStandardMaterial({ color: INK.pos, roughness: 0.4, flatShading: true }),
+      agent: new THREE.MeshStandardMaterial({ color: INK.accent, roughness: 0.4 }),
+      ddos: new THREE.MeshStandardMaterial({ color: INK.neg, roughness: 0.4, flatShading: true }),
+    };
 
     const packets: GamePacket[] = [];
+    const laneOn = new THREE.Color(INK.steel);
+    const laneOff = new THREE.Color(INK.raised);
 
     const spawnPacket = () => {
       const r = Math.random();
       const kind: PacketKind = r < 0.38 ? 'cache' : r < 0.74 ? 'agent' : 'ddos';
       const lane = Math.floor(Math.random() * 3);
-
-      const geo = kind === 'cache' ? cacheGeo : kind === 'agent' ? agentGeo : ddosGeo;
-      const color =
-        kind === 'cache' ? 0x10b981 : kind === 'agent' ? 0xf59e0b : 0xef4444;
-
       const group = new THREE.Group();
-      const coreMat = new THREE.MeshBasicMaterial({
-        color,
-        transparent: true,
-        opacity: 0.55,
-      });
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: kind === 'cache' ? 0x6ee7b7 : kind === 'agent' ? 0xfde68a : 0xfca5a5,
-        wireframe: true,
-      });
-      group.add(new THREE.Mesh(geo, coreMat));
-      group.add(new THREE.Mesh(geo, wireMat));
-
+      group.add(new THREE.Mesh(packetGeo[kind], packetMat[kind]));
       group.position.set(LANE_X[lane], 0.2, -16.5);
       scene.add(group);
-
-      packets.push({
-        group,
-        lane,
-        kind,
-        speed: 0.16 + Math.random() * 0.05,
-        resolved: false,
-      });
+      packets.push({ group, lane, kind, speed: 0.16 + Math.random() * 0.05, resolved: false });
     };
 
-    const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth;
-      const h = Math.max(container.clientHeight, 1);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
-
-    let rafId = 0;
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
+    function frame(dt: number) {
+      // The round was tuned per frame at 60fps, so scale by elapsed time.
+      const step = dt * 60;
 
       const targetX = LANE_X[laneRef.current];
-      playerMesh.position.x += (targetX - playerMesh.position.x) * 0.28;
-      shieldMat.opacity = shieldRef.current ? 0.95 : 0.0;
-      playerMat.color.setHex(shieldRef.current ? 0x10b981 : 0x38bdf8);
-
-      for (let i = 0; i < 3; i++) {
-        const mat = laneStrips[i].material as THREE.MeshBasicMaterial;
-        const active = i === laneRef.current;
-        mat.color.setHex(active ? 0x38bdf8 : 0x1e293b);
-        mat.opacity = active ? 0.2 : 0.07;
-      }
+      playerMesh.position.x += (targetX - playerMesh.position.x) * Math.min(0.28 * step, 1);
+      shieldMat.opacity = shieldRef.current ? 0.95 : 0;
+      playerMat.color.setHex(shieldRef.current ? INK.pos : INK.fg);
+      laneStrips.forEach((strip, i) => {
+        strip.material.color.copy(i === laneRef.current ? laneOn : laneOff);
+      });
 
       if (phaseRef.current === 'playing') {
-        spawnTimerRef.current += 1;
+        spawnTimerRef.current += step;
         if (spawnTimerRef.current >= 28) {
           spawnTimerRef.current = 0;
           spawnPacket();
@@ -311,9 +252,9 @@ export function PacketRouterGame() {
 
         for (let i = packets.length - 1; i >= 0; i--) {
           const p = packets[i];
-          p.group.position.z += p.speed;
-          p.group.rotation.y += 0.04;
-          p.group.rotation.x += 0.025;
+          p.group.position.z += p.speed * step;
+          p.group.rotation.y += 0.04 * step;
+          p.group.rotation.x += 0.025 * step;
 
           if (!p.resolved && p.group.position.z >= 2.45 && p.group.position.z <= 3.55) {
             if (p.lane === laneRef.current) {
@@ -322,162 +263,121 @@ export function PacketRouterGame() {
                 const nextStreak = streakRef.current + 1;
                 streakRef.current = nextStreak;
                 setStreak(nextStreak);
-                setScore((s) => s + 100 + Math.min(nextStreak * 10, 100));
+                setScore((v) => v + 100 + Math.min(nextStreak * 10, 100));
                 setP99((v) => Math.max(8, v - 1));
-                setLastEvent('CACHE_HIT routed via Redis (+100)');
+                setLastEvent('Cache hit routed via Redis, +100');
               } else if (p.kind === 'agent') {
                 const nextStreak = streakRef.current + 1;
                 streakRef.current = nextStreak;
                 setStreak(nextStreak);
-                setScore((s) => s + 150 + Math.min(nextStreak * 15, 150));
-                setLastEvent('AGENT_TASK dispatched to ECS (+150)');
-              } else if (p.kind === 'ddos') {
-                if (shieldRef.current) {
-                  setScore((s) => s + 120);
-                  setLastEvent('DDoS blocked by Rate Limiter (+120)');
-                } else {
-                  streakRef.current = 0;
-                  setStreak(0);
-                  setScore((s) => Math.max(0, s - 120));
-                  setP99((v) => Math.min(240, v + 32));
-                  setLastEvent('429 SPIKE! Hit unshielded DDoS (-120)');
-                }
+                setScore((v) => v + 150 + Math.min(nextStreak * 15, 150));
+                setLastEvent('Agent task dispatched to ECS, +150');
+              } else if (shieldRef.current) {
+                setScore((v) => v + 120);
+                setLastEvent('DDoS blocked by the rate limiter, +120');
+              } else {
+                streakRef.current = 0;
+                setStreak(0);
+                setScore((v) => Math.max(0, v - 120));
+                setP99((v) => Math.min(240, v + 32));
+                setLastEvent('429 spike from an unshielded DDoS, -120');
               }
               scene.remove(p.group);
-              p.group.children.forEach((c) => ((c as THREE.Mesh).material as THREE.Material).dispose());
               packets.splice(i, 1);
               continue;
             }
           }
 
           if (p.group.position.z > 4.6) {
-            if (!p.resolved && p.kind === 'ddos') {
-              setScore((s) => s + 40);
-            }
+            if (!p.resolved && p.kind === 'ddos') setScore((v) => v + 40);
             scene.remove(p.group);
-            p.group.children.forEach((c) => ((c as THREE.Mesh).material as THREE.Material).dispose());
             packets.splice(i, 1);
           }
         }
       } else {
-        while (packets.length > 0) {
-          const p = packets.pop()!;
-          scene.remove(p.group);
-          p.group.children.forEach((c) => ((c as THREE.Mesh).material as THREE.Material).dispose());
-        }
+        while (packets.length > 0) scene.remove(packets.pop()!.group);
       }
+    }
 
-      renderer.render(scene, camera);
-    };
-    animate();
-
+    invalidateRef.current = stage.invalidate;
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', onResize);
-      while (packets.length > 0) {
-        const p = packets.pop()!;
-        scene.remove(p.group);
-        p.group.children.forEach((c) => ((c as THREE.Mesh).material as THREE.Material).dispose());
-      }
-      stripGeo.dispose();
-      laneStrips.forEach((s) => (s.material as THREE.Material).dispose());
-      lineGeo.dispose();
-      lineMat.dispose();
-      playerGeo.dispose();
-      playerMat.dispose();
-      shieldGeo.dispose();
-      shieldMat.dispose();
-      cacheGeo.dispose();
-      agentGeo.dispose();
-      ddosGeo.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      while (packets.length > 0) scene.remove(packets.pop()!.group);
+      Object.values(packetGeo).forEach((g) => g.dispose());
+      Object.values(packetMat).forEach((m) => m.dispose());
+      stage.dispose();
     };
   }, []);
 
+  useEffect(() => {
+    invalidateRef.current();
+  }, [phase, activeLane, shieldActive]);
+
   const tier =
     score >= 2400
-      ? 'S-Tier // Principal Throughput'
+      ? 'S tier, principal throughput'
       : score >= 1400
-        ? 'A-Tier // Senior Systems'
-        : 'B-Tier // Solid Latency';
+        ? 'A tier, senior systems'
+        : 'B tier, solid latency';
+
+  const stats: [string, string][] = [
+    ['Score', score.toLocaleString('en-US')],
+    ['Streak', `${streak}x`],
+    ['P99', `${p99}ms`],
+    ['Time', `${timeLeft}s`],
+    ['Best', bestScore.toLocaleString('en-US')],
+  ];
 
   return (
-    <div className="surface-card overflow-hidden rounded-2xl">
-      {/* Top Telemetry Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#090d16] px-4 py-2.5 font-mono text-xs">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-sky-400">GATEWAY_ROUTER.3D</span>
-          <span className="hidden text-slate-600 sm:inline">|</span>
-          <span className="text-slate-300">{lastEvent}</span>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <span>
-            SCORE <strong className="text-amber-400">{score}</strong>
-          </span>
-          <span>
-            STREAK <strong className="text-emerald-400">{streak}x</strong>
-          </span>
-          <span>
-            P99 <strong className="text-sky-300">{p99}ms</strong>
-          </span>
-          <span>
-            TTL <strong className="text-white">{timeLeft}s</strong>
-          </span>
-          <span className="hidden text-slate-500 sm:inline">BEST {bestScore}</span>
-        </div>
+    <div className="overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+        <p className="min-w-0 truncate text-sm leading-5 text-fg2" aria-live="polite">
+          {lastEvent}
+        </p>
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {stats.map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dt className="text-xs leading-4 text-fg3">{label}</dt>
+              <dd className="font-mono text-sm leading-5 tabular-nums text-fg">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* 3D WebGL Arena (click anywhere on lanes while playing) */}
-      <div
-        onClick={handleArenaClick}
-        className="relative h-72 w-full cursor-pointer select-none sm:h-80"
-      >
-        <div ref={mountRef} className="h-full w-full" />
+      {/* Click a lane to move the router while a round is running */}
+      <div onClick={handleArenaClick} className="relative h-80 w-full select-none sm:h-96">
+        <div ref={mountRef} className="stage h-full w-full" />
 
         {phase !== 'playing' && (
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              startGame();
-            }}
-            className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center bg-[#070b14]/80 px-4 text-center backdrop-blur-[2px]"
-          >
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-deep/60 px-5 text-center">
             {phase === 'finished' ? (
               <>
-                <div className="font-mono text-xs uppercase tracking-widest text-emerald-400">
-                  30s Benchmark Complete
-                </div>
-                <div
-                  className="mt-2 text-2xl font-bold text-white sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {score} pts · {tier}
-                </div>
-                <p className="mt-1 font-mono text-xs text-slate-400">
-                  Final P99 Latency: {p99}ms · Best Score: {bestScore}
+                <h3 className="text-2xl font-medium leading-tight tracking-[-0.01em] text-fg sm:text-[28px]">
+                  {score.toLocaleString('en-US')} points
+                </h3>
+                <p className="mt-2 text-sm leading-5 text-fg2">{tier}</p>
+                <p className="meta mt-2">
+                  Final P99 {p99}ms · best {bestScore.toLocaleString('en-US')}
                 </p>
               </>
             ) : (
               <>
-                <div className="font-mono text-xs uppercase tracking-widest text-sky-400">
-                  Interactive 3D Systems Mini-Game
-                </div>
-                <h3
-                  className="mt-2 text-2xl font-bold text-white"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  Route Agent Traffic. Dodge DDoS Spikes.
+                <h3 className="max-w-md text-2xl font-medium leading-tight tracking-[-0.01em] text-fg sm:text-[28px]">
+                  Route agent traffic, dodge DDoS spikes
                 </h3>
-                <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-300">
-                  Catch <span className="text-emerald-400">Emerald (Cache Hit)</span> and{' '}
-                  <span className="text-amber-400">Amber (Agent Task)</span> packets. Avoid{' '}
-                  <span className="text-red-400">Red (DDoS)</span> or press{' '}
-                  <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">Space</kbd> to shield.
-                </p>
+                <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm leading-5 text-fg2">
+                  <li className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-pos" />
+                    Catch cache hits
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-accent" />
+                    Catch agent tasks
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-neg" />
+                    Avoid DDoS, or shield with <kbd className="kbd">Space</kbd>
+                  </li>
+                </ul>
               </>
             )}
 
@@ -487,17 +387,17 @@ export function PacketRouterGame() {
                 e.stopPropagation();
                 startGame();
               }}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-sky-400 px-5 py-2.5 font-mono text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition-colors hover:bg-sky-300"
+              className="btn btn-primary mt-6"
             >
               {phase === 'finished' ? (
                 <>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Play Again</span>
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Play again</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5" />
-                  <span>Start 30s Dispatch</span>
+                  <Play className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Start a 30 second round</span>
                 </>
               )}
             </button>
@@ -505,18 +405,18 @@ export function PacketRouterGame() {
         )}
       </div>
 
-      {/* Tactile Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#090d16] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
           {[0, 1, 2].map((lane) => (
             <button
               key={lane}
               type="button"
               onClick={() => selectLane(lane)}
-              className={`rounded-md border px-3 py-1 font-mono text-xs transition-colors ${
+              aria-pressed={activeLane === lane}
+              className={`btn btn-sm h-10 sm:h-8 ${
                 activeLane === lane
-                  ? 'border-sky-400/70 bg-sky-400/15 text-sky-300'
-                  : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  ? 'border border-line2 bg-raised text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]'
+                  : 'border border-line text-fg2 hover:text-fg'
               }`}
             >
               Lane {lane + 1}
@@ -524,21 +424,21 @@ export function PacketRouterGame() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          <span className="hidden items-center gap-1 text-xs leading-4 text-fg3 md:inline-flex">
+            <kbd className="kbd">A</kbd>
+            <kbd className="kbd">D</kbd>
+            <span className="ml-1">or arrow keys to move</span>
+          </span>
           <button
             type="button"
             disabled={phase !== 'playing' || shieldCooldown}
             onClick={triggerShield}
-            className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300 transition-colors hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn btn-sm btn-secondary h-10 sm:h-8"
           >
-            <Shield className="h-3.5 w-3.5" />
-            <span>{shieldCooldown ? 'Cooldown...' : 'Rate Shield (Space)'}</span>
+            <Shield className="h-4 w-4 text-fg2" strokeWidth={1.5} />
+            <span>{shieldCooldown ? 'Cooling down' : 'Rate shield'}</span>
           </button>
-
-          <span className="hidden items-center gap-1 font-mono text-[11px] text-slate-500 md:inline-flex">
-            <Zap className="h-3 w-3 text-amber-400" />
-            Click 3D Lanes · A / D · ← / →
-          </span>
         </div>
       </div>
     </div>

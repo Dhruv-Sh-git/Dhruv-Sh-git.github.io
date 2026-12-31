@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { ActivityHeatmapsSection } from './components/ActivityHeatmapsSection';
 import { BlogsSection } from './components/BlogsSection';
 import { CommandPalette } from './components/CommandPalette';
@@ -7,10 +7,15 @@ import { ContactFooter } from './components/ContactFooter';
 import { CredentialsStrip } from './components/CredentialsStrip';
 import { ExperienceSection } from './components/ExperienceSection';
 import { HeroSection } from './components/HeroSection';
+import { Lazy3D } from './components/Lazy3D';
 import { Navbar } from './components/Navbar';
 import { OpenSourceSection } from './components/OpenSourceSection';
+import { SectionHeader } from './components/SectionHeader';
 import { SystemsSection } from './components/SystemsSection';
-import { PacketRouterGame } from './components/three/PacketRouterGame';
+
+const PacketRouterGame = lazy(() =>
+  import('./components/three/PacketRouterGame').then((m) => ({ default: m.PacketRouterGame })),
+);
 
 export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -30,7 +35,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100">
+    <div className="min-h-screen bg-page text-fg">
       <Navbar onOpenCommandPalette={() => setPaletteOpen(true)} />
       <main>
         <HeroSection />
@@ -39,26 +44,17 @@ export function App() {
         <ExperienceSection />
         <SystemsSection />
 
-        {/* Playable 3D Systems Mini-Game */}
-        <section
-          id="game"
-          className="border-b border-slate-800/80 bg-[#090d16] py-10 sm:py-12"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <h2
-                  className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  Gateway Router // 3D Packet Dispatch
-                </h2>
-              </div>
-              <p className="max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
-                Inspired by AgentflowAI’s API Gateway, Redis caching, and distributed rate limiting.
-              </p>
+        <section id="game" className="border-b border-line bg-deep py-16 sm:py-24">
+          <div className="shell">
+            <SectionHeader
+              title="Gateway router"
+              lede="A 30 second game modelled on AgentflowAI’s API gateway, Redis cache and distributed rate limiter."
+            />
+            <div className="mt-10 min-h-[472px] sm:min-h-[504px]">
+              <Lazy3D>
+                <PacketRouterGame />
+              </Lazy3D>
             </div>
-            <PacketRouterGame />
           </div>
         </section>
 
@@ -67,10 +63,7 @@ export function App() {
         <ActivityHeatmapsSection />
       </main>
       <ContactFooter />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-      />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

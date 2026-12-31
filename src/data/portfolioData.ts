@@ -26,145 +26,171 @@ export const PROFILE = {
 export const OPEN_SOURCE_CONTRIBUTIONS = [
   {
     repo: 'apache/iceberg-python',
+    short: 'Iceberg',
     title: 'Apache Iceberg (PyIceberg)',
     language: 'Python',
     summary:
       'Fixes to the Python implementation of the Iceberg table format: nanosecond timestamp filters, upsert key matching, snapshot retention, metadata discovery and validation, CLI output, and test and type-checking coverage.',
     mergedPrs: [
-      { number: 4934, title: 'Keep the snapshots that branch retention keeps in expire_snapshots().older_than' },
-      { number: 4927, title: 'Reject table metadata whose main branch is not the current snapshot' },
-      { number: 4921, title: 'Match the Parquet uncompressed codec name case-insensitively' },
-      { number: 4917, title: 'Accept Java’s Avro compression codec names in any case' },
-      { number: 4913, title: 'Resolve upsert join columns case-insensitively' },
-      { number: 4907, title: 'Find gzip metadata files from a numeric version hint' },
-      { number: 4903, title: 'Group NaN and signed zero partitions like Java in inspect.partitions' },
-      { number: 4901, title: 'Match NaN join keys in upsert' },
-      { number: 4869, title: 'Re-enable the incompatible-method-override ty rule' },
-      { number: 4868, title: 'Return Self from Catalog.__enter__' },
-      { number: 4833, title: 'Close SQL catalogs in tests and stop ignoring unclosed databases' },
-      { number: 4830, title: 'Reject non-null defaults for unknown, geometry and geography' },
-      { number: 4829, title: 'Cover a position delete before the latest snapshot on retry' },
-      { number: 4828, title: 'Support row filters on nanosecond timestamp columns' },
-      { number: 4767, title: 'Run the CLI describe table tests' },
-      { number: 4766, title: 'Print the files of a table with --output json' },
-      { number: 4753, title: 'Render timestamp_ns identity partition values as ISO timestamps' },
+      { number: 5175, merged: '2026-12-30', title: 'Stop ty from honoring type: ignore comments' },
+      { number: 5060, merged: '2026-12-27', title: 'Return the default from Summary.get for missing keys' },
+      { number: 5056, merged: '2026-12-26', title: 'Parse date and time partition values from Hive-style paths in add_files' },
+      { number: 5054, merged: '2026-12-26', title: 'Rename DynamoDB tables in one transaction' },
+      { number: 4934, merged: '2026-12-23', title: 'Keep the snapshots that branch retention keeps in expire_snapshots().older_than' },
+      { number: 4927, merged: '2026-12-23', title: 'Reject table metadata whose main branch is not the current snapshot' },
+      { number: 4925, merged: '2026-12-24', title: 'Add the table context to object store paths outside the table location' },
+      { number: 4921, merged: '2026-12-20', title: 'Match the Parquet uncompressed codec name case-insensitively' },
+      { number: 4919, merged: '2026-12-24', title: 'Validate view metadata like Java' },
+      { number: 4917, merged: '2026-12-23', title: 'Accept Java’s Avro compression codec names in any case' },
+      { number: 4915, merged: '2026-12-24', title: 'Commit to tables with unknown transforms' },
+      { number: 4913, merged: '2026-12-20', title: 'Resolve upsert join columns case-insensitively' },
+      { number: 4907, merged: '2026-12-20', title: 'Find gzip metadata files from a numeric version hint' },
+      { number: 4905, merged: '2026-12-25', title: 'Show subcommand help without loading the catalog' },
+      { number: 4903, merged: '2026-12-22', title: 'Group NaN and signed zero partitions like Java in inspect.partitions' },
+      { number: 4901, merged: '2026-12-22', title: 'Match NaN join keys in upsert' },
+      { number: 4869, merged: '2026-12-17', title: 'Re-enable the incompatible-method-override ty rule' },
+      { number: 4868, merged: '2026-12-17', title: 'Return Self from Catalog.__enter__' },
+      { number: 4833, merged: '2026-12-16', title: 'Close SQL catalogs in tests and stop ignoring unclosed databases' },
+      { number: 4830, merged: '2026-12-17', title: 'Reject non-null defaults for unknown, geometry and geography' },
+      { number: 4829, merged: '2026-12-17', title: 'Cover a position delete before the latest snapshot on retry' },
+      { number: 4828, merged: '2026-12-17', title: 'Support row filters on nanosecond timestamp columns' },
+      { number: 4767, merged: '2026-12-13', title: 'Run the CLI describe table tests' },
+      { number: 4766, merged: '2026-12-13', title: 'Print the files of a table with --output json' },
+      { number: 4753, merged: '2026-12-14', title: 'Render timestamp_ns identity partition values as ISO timestamps' },
     ],
   },
   {
     repo: 'kubernetes-sigs/inference-perf',
+    short: 'inference-perf',
     title: 'Kubernetes SIGs inference-perf',
     language: 'Python',
     summary:
       'Fixes to the Kubernetes SIGs benchmarking tool for GenAI inference: token accounting, load-stage validation, trace replay, CLI flags, exit codes, and Windows support.',
     mergedPrs: [
-      { number: 1288, title: 'Reject invalid boolean flag values instead of reading them as false' },
-      { number: 1284, title: 'Fix Azure trace replay start time initialization from first valid timestamp' },
-      { number: 1253, title: 'Skip configured-stage validation for load sweeps' },
-      { number: 1251, title: 'Serialize load stages in printed config' },
-      { number: 1250, title: 'Correct the concurrent-stage rate warning' },
-      { number: 1244, title: 'Return a non-zero exit code when analysis fails' },
-      { number: 1242, title: 'Fix synthetic theme loading encoding on Windows' },
-      { number: 1236, title: 'Fix Anthropic cached prompt token accounting' },
-      { number: 1235, title: 'Fix mock client request body serialization' },
-      { number: 1233, title: 'Fix session metadata recording in the mock client' },
+      { number: 1336, merged: '2026-12-28', title: 'Send billsum_conversations chat turns as user and assistant' },
+      { number: 1288, merged: '2026-12-23', title: 'Reject invalid boolean flag values instead of reading them as false' },
+      { number: 1284, merged: '2026-12-22', title: 'Fix Azure trace replay start time initialization from first valid timestamp' },
+      { number: 1253, merged: '2026-12-20', title: 'Skip configured-stage validation for load sweeps' },
+      { number: 1251, merged: '2026-12-18', title: 'Serialize load stages in printed config' },
+      { number: 1250, merged: '2026-12-20', title: 'Correct the concurrent-stage rate warning' },
+      { number: 1244, merged: '2026-12-18', title: 'Return a non-zero exit code when analysis fails' },
+      { number: 1242, merged: '2026-12-18', title: 'Fix synthetic theme loading encoding on Windows' },
+      { number: 1236, merged: '2026-12-17', title: 'Fix Anthropic cached prompt token accounting' },
+      { number: 1235, merged: '2026-12-17', title: 'Fix mock client request body serialization' },
+      { number: 1233, merged: '2026-12-17', title: 'Fix session metadata recording in the mock client' },
     ],
   },
   {
     repo: 'microsoft/agent-framework',
+    short: 'Agent Framework',
     title: 'Microsoft Agent Framework',
     language: 'Python',
     summary:
       'Fixes to Microsoft’s framework for building and orchestrating AI agents: evaluator correctness, AG-UI error events, Ollama streaming, hosted tool conversion, and Purview caching.',
     mergedPrs: [
-      { number: 10258, title: 'Prevent keyword argument collision when model is passed in client_kwargs' },
-      { number: 10257, title: 'Fix Purview cache size accounting when replacing entries' },
-      { number: 10198, title: 'Preserve server error codes in AG-UI RUN_ERROR events' },
-      { number: 10180, title: 'Fail assert_score_at_least when the evaluator filter matches no scores' },
-      { number: 10176, title: 'Reject non-boolean passed values when score is present in evaluator dict' },
-      { number: 9789, title: 'Convert nested SDK models in hosted tool sanitization' },
-      { number: 9763, title: 'Fix Ollama streaming finish reason for tool calls' },
+      { number: 10258, merged: '2026-11-12', title: 'Prevent keyword argument collision when model is passed in client_kwargs' },
+      { number: 10257, merged: '2026-11-12', title: 'Fix Purview cache size accounting when replacing entries' },
+      { number: 10198, merged: '2026-12-16', title: 'Preserve server error codes in AG-UI RUN_ERROR events' },
+      { number: 10180, merged: '2026-11-09', title: 'Fail assert_score_at_least when the evaluator filter matches no scores' },
+      { number: 10176, merged: '2026-11-10', title: 'Reject non-boolean passed values when score is present in evaluator dict' },
+      { number: 9789, merged: '2026-11-03', title: 'Convert nested SDK models in hosted tool sanitization' },
+      { number: 9763, merged: '2026-11-02', title: 'Fix Ollama streaming finish reason for tool calls' },
     ],
   },
   {
     repo: 'NVIDIA/NeMo-Relay',
+    short: 'NeMo Relay',
     title: 'NVIDIA NeMo Relay',
     language: 'Rust',
     summary:
       'Fixes to NVIDIA’s multi-language agent runtime: PII redaction of cloud keys, IPv6 addresses and URLs, and finish-reason mapping for Gemini, Anthropic, and Cohere models.',
     mergedPrs: [
-      { number: 2264, title: 'Stop the IPv6 detector matching inside identifiers' },
-      { number: 2259, title: 'Map OCI Cohere ERROR_TOXIC and ERROR_LIMIT finish reasons' },
-      { number: 2182, title: 'Leave punctuation after a URL in the text during PII redaction' },
-      { number: 2179, title: 'Map Anthropic model_context_window_exceeded to length' },
-      { number: 2177, title: 'Support PII redaction profiles in the binding config helpers' },
-      { number: 2170, title: 'Use normalized finish reasons for unmapped values' },
-      { number: 2168, title: 'Match IPv6 addresses with embedded IPv4' },
-      { number: 2154, title: 'Map Gemini finish reasons in the LangChain integration' },
-      { number: 2144, title: 'Match base64 cloud keys with symbol edges' },
+      { number: 2271, merged: '2026-12-27', title: 'Map Vertex AI Model Armor and jailbreak blocks' },
+      { number: 2264, merged: '2026-12-23', title: 'Stop the IPv6 detector matching inside identifiers' },
+      { number: 2259, merged: '2026-12-23', title: 'Map OCI Cohere ERROR_TOXIC and ERROR_LIMIT finish reasons' },
+      { number: 2182, merged: '2026-12-19', title: 'Leave punctuation after a URL in the text during PII redaction' },
+      { number: 2179, merged: '2026-12-19', title: 'Map Anthropic model_context_window_exceeded to length' },
+      { number: 2177, merged: '2026-12-19', title: 'Support PII redaction profiles in the binding config helpers' },
+      { number: 2170, merged: '2026-12-17', title: 'Use normalized finish reasons for unmapped values' },
+      { number: 2168, merged: '2026-12-17', title: 'Match IPv6 addresses with embedded IPv4' },
+      { number: 2154, merged: '2026-12-15', title: 'Map Gemini finish reasons in the LangChain integration' },
+      { number: 2144, merged: '2026-12-15', title: 'Match base64 cloud keys with symbol edges' },
     ],
   },
   {
     repo: 'aws-powertools/powertools-lambda-typescript',
+    short: 'Powertools',
     title: 'Powertools for AWS Lambda',
     language: 'TypeScript',
     summary:
-      'Fixes to the AWS serverless developer toolkit: environment variable parsing, strict equality checks, and JSON Schema validation with a reused Ajv instance.',
+      'Fixes to the AWS serverless developer toolkit: environment variable parsing, strict equality checks, JSON Schema validation with a reused Ajv instance, and tracing of fetch requests.',
     mergedPrs: [
-      { number: 6137, title: 'Compare keys missing from one object in isStrictEqual' },
-      { number: 6131, title: 'Treat empty values as unset in getNumberFromEnv' },
-      { number: 6116, title: 'Skip external refs already added to a reused Ajv instance' },
-      { number: 6091, title: 'Report missing required number and boolean env vars' },
+      { number: 6208, merged: '2026-12-28', title: 'Ignore informational responses to fetch requests' },
+      { number: 6206, merged: '2026-12-29', title: 'Trace each fetch request once with multiple instances' },
+      { number: 6137, merged: '2026-12-22', title: 'Compare keys missing from one object in isStrictEqual' },
+      { number: 6131, merged: '2026-12-22', title: 'Treat empty values as unset in getNumberFromEnv' },
+      { number: 6116, merged: '2026-12-22', title: 'Skip external refs already added to a reused Ajv instance' },
+      { number: 6091, merged: '2026-12-18', title: 'Report missing required number and boolean env vars' },
     ],
   },
   {
     repo: 'comet-ml/opik',
+    short: 'Opik',
     title: 'Comet Opik',
     language: 'TypeScript',
     summary:
       'Added CSV table previews and a hide-null-values toggle for traces to the frontend of the LLM observability and evaluation platform.',
     mergedPrs: [
-      { number: 10416, title: 'Preview CSV attachments as a table' },
-      { number: 10394, title: 'Add a toggle to hide null values in trace input, output and metadata' },
+      { number: 10416, merged: '2026-12-21', title: 'Preview CSV attachments as a table' },
+      { number: 10394, merged: '2026-12-24', title: 'Add a toggle to hide null values in trace input, output and metadata' },
     ],
   },
   {
     repo: 'Automattic/mongoose',
+    short: 'Mongoose',
     title: 'Mongoose',
     language: 'JavaScript',
     summary:
       'Fixed getters being skipped on map values when converting MongoDB documents to plain objects.',
     mergedPrs: [
-      { number: 16870, title: 'Apply getters to map values in toObject({ getters: true })' },
+      { number: 16870, merged: '2026-12-21', title: 'Apply getters to map values in toObject({ getters: true })' },
     ],
   },
   {
     repo: 'huggingface/huggingface_hub',
+    short: 'Hugging Face Hub',
     title: 'Hugging Face Hub',
     language: 'Python',
     summary:
       'Removed a false cache warning in the official Python client and CLI for the Hugging Face Hub.',
     mergedPrs: [
-      { number: 5641, title: 'Don’t warn on repo folders holding only marker folders' },
+      { number: 5641, merged: '2026-12-21', title: 'Don’t warn on repo folders holding only marker folders' },
     ],
   },
   {
     repo: 'kubernetes-sigs/kubespray',
+    short: 'Kubespray',
     title: 'Kubespray',
     language: 'Python',
     summary:
-      'Fixed the Terraform inventory script adding a bogus metadata variable and host group to every OpenStack host.',
+      'Fixes to the Kubernetes cluster deployment toolkit: the OpenStack Terraform inventory script and the offline image download list.',
     mergedPrs: [
-      { number: 13899, title: 'Skip map count keys in the OpenStack inventory' },
+      { number: 13928, merged: '2026-12-30', title: 'Add missing addon images to the download list' },
+      { number: 13899, merged: '2026-12-23', title: 'Skip map count keys in the OpenStack inventory' },
     ],
   },
   {
     repo: 'GoogleCloudPlatform/k8s-aibom',
+    short: 'k8s-aibom',
     title: 'Google Cloud k8s-aibom',
     language: 'Go',
     summary:
-      'Added runtime detection for Seldon’s MLServer to the tool that generates AI bills of materials for Kubernetes workloads.',
+      'Additions to the tool that generates AI bills of materials for Kubernetes workloads: MLServer detection, runtime version tags, KServe predictor models, and dataset storage sources.',
     mergedPrs: [
-      { number: 483, title: 'Detect the seldonio/mlserver inference server' },
+      { number: 499, merged: '2026-12-28', title: 'Record the storage behind training and evaluation datasets' },
+      { number: 497, merged: '2026-12-27', title: 'Read the model from KServe predictor args and env' },
+      { number: 495, merged: '2026-12-26', title: 'Record the runtime version for post-release, rc and multi-suffix tags' },
+      { number: 483, merged: '2026-12-23', title: 'Detect the seldonio/mlserver inference server' },
     ],
   },
 ];
@@ -176,7 +202,7 @@ export const MERGED_PR_COUNT = OPEN_SOURCE_CONTRIBUTIONS.reduce(
 
 const mergedTag = (repo: string) => {
   const project = OPEN_SOURCE_CONTRIBUTIONS.find((item) => item.repo === repo);
-  return `${project?.mergedPrs.length ?? 0} Merged PRs`;
+  return `${project?.mergedPrs.length ?? 0} merged PRs`;
 };
 
 // Projects with open PRs and nothing merged yet. Move one up once a PR lands.
@@ -202,11 +228,11 @@ export const OPEN_SOURCE_IN_REVIEW = [
 
 export const TELEMETRY_METRICS = [
   {
-    label: 'Merged Upstream PRs',
+    label: 'Merged upstream PRs',
     value: `${MERGED_PR_COUNT}`,
     detail: `Across ${OPEN_SOURCE_CONTRIBUTIONS.length} open-source projects`,
   },
-  { label: 'DSA Problems Solved', value: '1,000+', detail: 'Codolio Verified' },
+  { label: 'DSA problems solved', value: '1,000+', detail: 'Codolio Verified' },
   { label: 'LeetCode Knight', value: '1912', detail: 'Global Rank 473 (BW 162)' },
   { label: 'Codeforces Specialist', value: '1448', detail: 'Global Rank 926 (R1069)' },
   { label: 'Production APIs', value: '20+', detail: 'Integrated at HireNeuron' },
@@ -216,14 +242,14 @@ export const OFFERS_AND_CREDENTIALS = [
   {
     type: 'Job Offer',
     org: 'Fidelity International',
-    tag: 'Job offer received',
+    tag: 'Job offer',
     accent: 'cyan',
     description: 'Received a full-time technology job offer from a global investment & financial services leader.',
   },
   {
     type: 'Job Offer',
     org: 'Roinet Solutions',
-    tag: 'Job offer received (Forward Deployed Engineer)',
+    tag: 'Job offer, Forward Deployed Engineer',
     accent: 'emerald',
     description: 'Received a job offer for a Forward Deployed Engineer role, recognizing full-stack systems and production problem-solving rigor.',
   },
@@ -289,7 +315,7 @@ export const PROJECTS = [
   {
     id: 'agentflow-ai',
     name: 'AgentflowAI',
-    tagline: 'Distributed Multi-Agent AI Platform',
+    tagline: 'Distributed multi-agent AI platform',
     featured: true,
     liveUrl: PROFILE.links.agentflow,
     githubUrl: PROFILE.links.github,
@@ -307,25 +333,25 @@ export const PROJECTS = [
       'Razorpay',
     ],
     summary:
-      'Production-grade full-stack AI multi-agent platform engineered on a microservices architecture with an API Gateway and independently deployable Authentication, Billing, Agent, and Chat services.',
+      'Full-stack multi-agent AI platform on a microservices architecture, with an API gateway and independently deployable Authentication, Billing, Agent and Chat services.',
     architecturePillars: [
       {
-        title: 'Microservices & API Gateway',
+        title: 'Microservices and API gateway',
         detail:
           'Independently deployable Auth, Billing, Agent, and Chat services for fault isolation, clean domain boundaries, and horizontal scalability.',
       },
       {
-        title: 'AWS ECS, ECR & S3 Pipeline',
+        title: 'AWS ECS, ECR and S3 pipeline',
         detail:
           'Containerized backend microservices on AWS ECS via Docker images in AWS ECR, with AWS S3 for persistent URL-secured AI assets (PDFs, decks, images).',
       },
       {
-        title: 'Redis Caching & Rate Limiting',
+        title: 'Redis caching and rate limiting',
         detail:
           'Firebase Authentication paired with Redis-based auth caching and distributed rate limiting for low-latency, high-throughput API protection.',
       },
       {
-        title: 'Monetization & Plan Gating',
+        title: 'Monetization and plan gating',
         detail:
           'End-to-end subscription and billing workflows powered by Razorpay with plan-based access control across platform agents.',
       },
@@ -333,17 +359,17 @@ export const PROJECTS = [
   },
   {
     id: 'hackaway-2025',
-    name: "Hackaway'2025 Winner",
-    tagline: 'Real-Time Productivity Monitoring System',
+    name: 'Hackaway 2025 winner',
+    tagline: 'Real-time productivity monitoring system',
     featured: false,
     stack: ['React', 'Node.js', 'Real-Time Telemetry', 'WebSockets'],
     summary:
-      'Built and shipped a real-time productivity monitoring system during an intense 16-hour hackathon, winning 1st place overall for execution speed and engineering polish.',
+      'Built and shipped a real-time productivity monitoring system in a 16-hour hackathon and won 1st place overall.',
   },
   {
     id: 'nxp-aim-2025',
     name: 'NXP AIM 2025',
-    tagline: 'Artificial Intelligence in Mobility — Top 50 in India',
+    tagline: 'Artificial Intelligence in Mobility, top 50 in India',
     featured: false,
     stack: ['Python', 'AI / ML', 'Computer Vision', 'Edge Mobility'],
     summary:
@@ -352,7 +378,7 @@ export const PROJECTS = [
   {
     id: 'robolution-platform',
     name: 'Robolution BIT Mesra',
-    tagline: 'Official Robotics Club Web Platform',
+    tagline: 'Official robotics club web platform',
     featured: false,
     liveUrl: PROFILE.links.robolution,
     stack: ['React', 'TailwindCSS', 'Vercel', 'Team Lead (10+ Devs)'],
@@ -380,9 +406,9 @@ export const COMPETITIVE_PROFILES = [
   },
   {
     platform: 'Codolio',
-    badge: '1,000+ Solved',
-    rating: '1000+',
-    highlight: 'Verified DSA & Competitive Programming Profile',
+    badge: 'Problems solved',
+    rating: '1,000+',
+    highlight: 'Verified DSA and competitive programming profile',
     url: PROFILE.links.codolio,
     accent: 'emerald',
   },
@@ -394,7 +420,7 @@ export const SKILLS_MATRIX = [
     items: ['C', 'C++', 'JavaScript', 'TypeScript', 'Python', 'SQL'],
   },
   {
-    category: 'Frameworks & AI',
+    category: 'Frameworks and AI',
     items: [
       'React.js',
       'Next.js',
@@ -409,7 +435,7 @@ export const SKILLS_MATRIX = [
     ],
   },
   {
-    category: 'Data, Cloud & DevOps',
+    category: 'Data, cloud and DevOps',
     items: [
       'AWS (ECS, ECR, S3)',
       'Docker',
@@ -422,7 +448,7 @@ export const SKILLS_MATRIX = [
     ],
   },
   {
-    category: 'CS Fundamentals',
+    category: 'CS fundamentals',
     items: [
       'Data Structures & Algorithms',
       'Operating Systems',
@@ -437,7 +463,7 @@ export const EDUCATION = [
   {
     degree: 'B.Tech in Electronics & Communication Engineering (ECE)',
     institution: 'Birla Institute of Technology, Mesra',
-    score: 'CGPA: 8.31 / 10',
+    score: 'CGPA 8.31 / 10',
     year: '2023 – Present',
   },
   {

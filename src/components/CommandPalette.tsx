@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  FileText,
-  Search,
-  Terminal,
-  X,
-} from 'lucide-react';
+import { Check, Copy, CornerDownRight, ExternalLink, FileText, Search } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 interface CommandPaletteProps {
@@ -38,7 +30,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     () => [
       {
         id: 'nav-oss',
-        label: 'Jump to Open Source (Apache, Kubernetes, Microsoft, NVIDIA)',
+        label: 'Open source',
         category: 'Navigation',
         hint: '#open-source',
         action: () => {
@@ -48,7 +40,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'nav-exp',
-        label: 'Jump to Experience (HireNeuron & Robolution)',
+        label: 'Experience',
         category: 'Navigation',
         hint: '#experience',
         action: () => {
@@ -58,7 +50,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'nav-sys',
-        label: 'Jump to Systems & AgentflowAI (3D)',
+        label: 'Projects and AgentflowAI',
         category: 'Navigation',
         hint: '#systems',
         action: () => {
@@ -68,8 +60,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'nav-game',
-        label: 'Play 3D Gateway Router Mini-Game',
-        category: 'Interactive',
+        label: 'Play the gateway router game',
+        category: 'Navigation',
         hint: '#game',
         action: () => {
           document.getElementById('game')?.scrollIntoView({ behavior: 'smooth' });
@@ -78,7 +70,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'nav-comp',
-        label: 'Jump to Competitive Programming',
+        label: 'Competitive programming',
         category: 'Navigation',
         hint: '#competitive',
         action: () => {
@@ -88,7 +80,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'nav-blogs',
-        label: 'Jump to Engineering Blogs',
+        label: 'Engineering blog',
         category: 'Navigation',
         hint: '#blogs',
         action: () => {
@@ -98,9 +90,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'copy-email',
-        label: `Copy Email (${PROFILE.email})`,
+        label: `Copy email ${PROFILE.email}`,
         category: 'Contact',
-        hint: 'Clipboard',
+        hint: 'Copy',
         action: () => {
           navigator.clipboard?.writeText(PROFILE.email);
           setCopiedEmail(true);
@@ -109,7 +101,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'open-resume',
-        label: 'Open / Download Resume PDF',
+        label: 'Open resume',
         category: 'Links',
         hint: 'PDF',
         action: () => {
@@ -119,9 +111,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'open-github',
-        label: 'Open GitHub Profile (Dhruv-Sh-git)',
+        label: 'GitHub profile',
         category: 'Links',
-        hint: 'External',
+        hint: 'github.com',
         action: () => {
           window.open(PROFILE.links.github, '_blank', 'noopener,noreferrer');
           onClose();
@@ -129,9 +121,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'open-linkedin',
-        label: 'Open LinkedIn Profile',
+        label: 'LinkedIn profile',
         category: 'Links',
-        hint: 'External',
+        hint: 'linkedin.com',
         action: () => {
           window.open(PROFILE.links.linkedin, '_blank', 'noopener,noreferrer');
           onClose();
@@ -139,9 +131,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: 'open-agentflow',
-        label: 'Launch AgentflowAI Live Demo',
+        label: 'AgentflowAI live app',
         category: 'Links',
-        hint: 'AWS S3',
+        hint: 'Live',
         action: () => {
           window.open(PROFILE.links.agentflow, '_blank', 'noopener,noreferrer');
           onClose();
@@ -164,70 +156,61 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-deep/80 px-4 pt-24" onClick={onClose}>
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-zinc-800 bg-[#111114] shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="w-full max-w-lg animate-rise overflow-hidden rounded-2xl border border-line2 bg-card shadow-[0_16px_48px_rgb(7_8_13/0.7)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-zinc-800 px-4 py-3">
-          <Search className="h-4 w-4 text-amber-400" />
+        <div className="flex h-12 items-center gap-3 border-b border-line px-4">
+          <Search className="h-4 w-4 shrink-0 text-fg3" strokeWidth={1.5} />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command, section, or link..."
-            className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') filtered[0]?.action();
+            }}
+            placeholder="Search"
+            aria-label="Search commands"
+            className="h-full w-full bg-transparent text-[15px] leading-5 text-fg placeholder:text-fg3 focus:outline-none"
           />
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-            aria-label="Close command palette"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <kbd className="kbd">Esc</kbd>
         </div>
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center font-mono text-xs text-slate-500">
-              No matching commands.
-            </div>
+            <div className="py-8 text-center text-sm leading-5 text-fg3">No matching commands</div>
           ) : (
-            filtered.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.action}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-amber-400/10 hover:text-amber-300"
-              >
-                <span className="flex items-center gap-2.5">
-                  {item.id === 'copy-email' ? (
-                    copiedEmail ? (
-                      <Check className="h-4 w-4 text-emerald-400" />
-                    ) : (
-                      <Copy className="h-4 w-4 text-cyan-400" />
-                    )
-                  ) : item.id === 'open-resume' ? (
-                    <FileText className="h-4 w-4 text-cyan-400" />
-                  ) : item.category === 'Links' ? (
-                    <ExternalLink className="h-4 w-4 text-slate-400" />
-                  ) : (
-                    <Terminal className="h-4 w-4 text-slate-400" />
-                  )}
-                  <span>{item.label}</span>
-                </span>
-                {item.hint && (
-                  <span className="font-mono text-[11px] text-slate-500">
-                    {item.hint}
+            filtered.map((item) => {
+              const Icon =
+                item.id === 'copy-email'
+                  ? copiedEmail
+                    ? Check
+                    : Copy
+                  : item.id === 'open-resume'
+                    ? FileText
+                    : item.category === 'Links'
+                      ? ExternalLink
+                      : CornerDownRight;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={item.action}
+                  className="flex h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm leading-5 text-fg2 transition-colors duration-150 ease-out hover:bg-raised hover:text-fg focus-visible:bg-raised focus-visible:text-fg"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0 text-fg3" strokeWidth={1.5} />
+                    <span className="truncate">{item.label}</span>
                   </span>
-                )}
-              </button>
-            ))
+                  {item.hint && <span className="meta shrink-0">{item.hint}</span>}
+                </button>
+              );
+            })
           )}
         </div>
       </div>

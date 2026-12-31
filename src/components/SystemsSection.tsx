@@ -1,184 +1,132 @@
-import { ArrowUpRight, Move3d, Trophy } from 'lucide-react';
+import { lazy, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
-import { ArchitectureCoreCanvas } from './three/ArchitectureCoreCanvas';
+import { GithubIcon } from './BrandIcons';
+import { Lazy3D } from './Lazy3D';
+import { SectionHeader } from './SectionHeader';
+import type { ArchNodeId } from './three/ArchitectureCanvas';
+
+const ArchitectureCanvas = lazy(() => import('./three/ArchitectureCanvas'));
+
+/** Which parts of the model each architecture note is about. */
+const PILLAR_FOCUS: ArchNodeId[][] = [
+  ['gateway', 'auth', 'billing', 'agent', 'chat'],
+  ['auth', 'billing', 'agent', 'chat', 's3'],
+  ['gateway', 'auth', 'redis'],
+  ['gateway', 'billing'],
+];
 
 export function SystemsSection() {
   const featured = PROJECTS.find((p) => p.featured);
   const secondary = PROJECTS.filter((p) => !p.featured);
+  const [pillar, setPillar] = useState<number | null>(null);
 
   return (
-    <section
-      id="systems"
-      className="border-b border-slate-800/80 py-10 sm:py-12"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2
-              className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              Projects &amp; Hackathon Wins
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Multi-agent platforms, AWS microservices, and 16-hour hackathon builds.
-            </p>
-          </div>
-        </div>
+    <section id="systems" className="border-b border-line py-16 sm:py-24">
+      <div className="shell">
+        <SectionHeader
+          title="Projects and hackathon wins"
+          lede="Multi-agent platforms, AWS microservices and 16-hour hackathon builds."
+        />
 
         {featured && (
-          <div className="surface-card mt-6 overflow-hidden rounded-2xl">
+          <article className="mt-10 overflow-hidden rounded-2xl border border-line bg-card">
             <div className="grid lg:grid-cols-12">
-              <div className="p-6 sm:p-7 lg:col-span-7">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="rounded bg-amber-400/15 px-2 py-0.5 text-amber-300">
-                    Flagship Build
-                  </span>
-                  <span className="text-slate-400">
-                    Microservices · AWS ECS · LangGraph
-                  </span>
-                </div>
-
-                <h3
-                  className="mt-3 text-2xl font-bold text-white sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
+              <div className="p-6 sm:p-8 lg:col-span-6">
+                <p className="meta">{featured.tagline}</p>
+                <h3 className="mt-2 text-[28px] font-medium leading-tight tracking-[-0.01em] text-fg sm:text-[32px]">
                   {featured.name}
                 </h3>
-                <p className="mt-0.5 font-mono text-xs text-sky-300">
-                  {featured.tagline}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {featured.summary}
-                </p>
+                <p className="mt-4 text-[15px] leading-6 text-fg2">{featured.summary}</p>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {featured.architecturePillars?.map((pillar) => (
-                    <div
-                      key={pillar.title}
-                      className="rounded-lg border border-slate-800 bg-[#080c14] p-3.5"
-                    >
-                      <div className="font-mono text-xs font-semibold text-white">
-                        {pillar.title}
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                        {pillar.detail}
-                      </p>
-                    </div>
+                <ul className="mt-6 border-t border-line">
+                  {featured.architecturePillars?.map((item, index) => (
+                    <li key={item.title} className="border-b border-line">
+                      <button
+                        type="button"
+                        onMouseEnter={() => setPillar(index)}
+                        onMouseLeave={() => setPillar(null)}
+                        onFocus={() => setPillar(index)}
+                        onBlur={() => setPillar(null)}
+                        onClick={() => setPillar((prev) => (prev === index ? null : index))}
+                        aria-pressed={pillar === index}
+                        className={`-mx-3 block w-[calc(100%+24px)] rounded-lg px-3 py-4 text-left transition-colors duration-150 ease-out ${
+                          pillar === index ? 'bg-raised' : ''
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 text-sm font-medium leading-5 text-fg">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full transition-colors duration-150 ease-out ${
+                              pillar === index ? 'bg-accent' : 'bg-fg3'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {item.title}
+                        </span>
+                        <span className="mt-1 block pl-3.5 text-sm leading-[22px] text-fg2">
+                          {item.detail}
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {featured.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded border border-slate-800 bg-[#080c14] px-2 py-0.5 font-mono text-[11px] text-slate-300"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <p className="meta mt-6 leading-5">{featured.stack.join(' · ')}</p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   {featured.liveUrl && (
-                    <a
-                      href={featured.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-sky-400 px-4 py-2 font-mono text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-300"
-                    >
-                      <span>Live App</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    <a href={featured.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+                      <span>Open the live app</span>
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
                     </a>
                   )}
                   {featured.githubUrl && (
-                    <a
-                      href={featured.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-4 py-2 font-mono text-xs text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
-                    >
+                    <a href={featured.githubUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
+                      <GithubIcon className="h-4 w-4 text-fg2" />
                       <span>GitHub</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
               </div>
 
-              <div className="relative flex min-h-[280px] flex-col justify-between border-t border-slate-800 bg-[#060911] p-4 lg:col-span-5 lg:border-l lg:border-t-0">
-                <div className="flex items-center justify-between font-mono text-[11px] text-slate-400">
-                  <span className="inline-flex items-center gap-1.5 text-amber-400">
-                    <Move3d className="h-3.5 w-3.5" />
-                    3D Cluster Topology
-                  </span>
-                  <span>Drag to rotate</span>
+              <div className="relative flex h-[420px] flex-col lg:h-auto border-t border-line bg-deep lg:col-span-6 lg:border-l lg:border-t-0">
+                <div className="min-h-0 flex-1">
+                  <Lazy3D>
+                    <ArchitectureCanvas focus={pillar === null ? null : PILLAR_FOCUS[pillar]} />
+                  </Lazy3D>
                 </div>
-                <div className="h-60 w-full sm:h-72 lg:h-full">
-                  <ArchitectureCoreCanvas />
-                </div>
-                <div className="flex items-center justify-between font-mono text-[10px] text-slate-500">
-                  <span>API Gateway → Auth · Billing · Agent · Chat</span>
-                  <span>Qdrant + Redis + S3</span>
-                </div>
+                <p className="meta px-6 pb-5 text-center">
+                  Select a note to trace it in the model. Drag to turn
+                </p>
               </div>
             </div>
-          </div>
+          </article>
         )}
 
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          {secondary.map((proj, idx) => {
-            const borderColors = [
-              'border-l-2 border-l-amber-400',
-              'border-l-2 border-l-emerald-400',
-              'border-l-2 border-l-sky-400',
-            ];
-            return (
-              <article
-                key={proj.id}
-                className={`surface-card surface-card-hover ${borderColors[idx % borderColors.length]} flex flex-col justify-between rounded-xl p-5`}
-              >
-                <div>
-                  <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-300">
-                    <Trophy className="h-3.5 w-3.5" />
-                    <span>{proj.tagline}</span>
-                  </div>
-                  <h3
-                    className="mt-2.5 text-lg font-bold text-white"
-                    style={{ fontFamily: 'var(--font-display)' }}
-                  >
-                    {proj.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    {proj.summary}
-                  </p>
-                </div>
-
-                <div className="mt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {proj.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded border border-slate-800 bg-[#080c14] px-2 py-0.5 font-mono text-[11px] text-slate-400"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+        <div className="mt-12 border-t border-line">
+          {secondary.map((proj) => (
+            <article
+              key={proj.id}
+              className="grid gap-x-8 gap-y-3 border-b border-line py-6 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-4">
+                <h3 className="text-lg font-medium leading-7 text-fg">{proj.name}</h3>
+                <p className="text-sm leading-5 text-fg3">{proj.tagline}</p>
+              </div>
+              <div className="lg:col-span-8">
+                <p className="text-[15px] leading-6 text-fg2">{proj.summary}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <p className="meta">{proj.stack.join(' · ')}</p>
                   {proj.liveUrl && (
-                    <a
-                      href={proj.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3.5 inline-flex items-center gap-1 font-mono text-xs text-sky-300 hover:text-sky-200"
-                    >
-                      <span>robolution-bitm.vercel.app</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    <a href={proj.liveUrl} target="_blank" rel="noreferrer" className="link">
+                      <span>{proj.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                      <ArrowUpRight className="h-4 w-4 text-fg2" strokeWidth={1.5} />
                     </a>
                   )}
                 </div>
-              </article>
-            );
-          })}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
