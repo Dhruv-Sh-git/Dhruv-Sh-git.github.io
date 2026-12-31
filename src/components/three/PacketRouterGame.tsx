@@ -328,7 +328,7 @@ export function PacketRouterGame() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-card">
+    <div className="overflow-hidden spot rounded-2xl border border-line bg-card/80 backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <p className="min-w-0 truncate text-sm leading-5 text-fg2" aria-live="polite">
           {lastEvent}

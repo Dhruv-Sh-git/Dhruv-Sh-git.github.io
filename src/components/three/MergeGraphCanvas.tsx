@@ -7,6 +7,7 @@ import { addStudioLights, attachTurntable, createStage, INK } from './stage';
 interface GraphNode {
   repo: string;
   short: string;
+  color: string;
   number: number;
   title: string;
   merged: string;
@@ -20,6 +21,7 @@ interface GraphNode {
 
 interface GraphSector {
   short: string;
+  color: string;
   count: number;
   angle: number;
   labelRadius: number;
@@ -35,7 +37,6 @@ const HUB_Y = 0.22;
 const BUILD_SECONDS = 2.4;
 const TUBE_SEGMENTS = 36;
 const TUBE_SIDES = 5;
-const ARC = 0xa9b2c6;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -87,6 +88,7 @@ function buildLayout() {
       nodes.push({
         repo: project.repo,
         short: project.short,
+        color: project.color,
         number: pr.number,
         title: pr.title,
         merged: pr.merged,
@@ -103,6 +105,7 @@ function buildLayout() {
     }
     sectors.push({
       short: project.short,
+      color: project.color,
       count,
       angle: (first + spokeCount / 2) * unit,
       labelRadius: outer + 0.78,
@@ -180,9 +183,11 @@ export function MergeGraphCanvas() {
     // Platter: a dark disc to stand on, faint rings count outward from the hub.
     const disc = new THREE.Mesh(
       new THREE.CylinderGeometry(R0 + SPOKE_MAX * DR + 0.55, R0 + SPOKE_MAX * DR + 0.55, 0.05, 96),
-      new THREE.MeshBasicMaterial({ color: 0x0f121a }),
+      new THREE.MeshBasicMaterial({ color: 0x0c0e16, transparent: true, opacity: 0.72 }),
     );
     disc.position.y = -0.09;
+    disc.material.depthWrite = false;
+    disc.renderOrder = -1;
     group.add(disc);
     const ringMat = new THREE.LineBasicMaterial({ color: INK.steel, transparent: true, opacity: 0.55 });
     for (let level = 0; level < SPOKE_MAX; level += 2) {
@@ -241,7 +246,7 @@ export function MergeGraphCanvas() {
       curves.push(curve);
       const arc = new THREE.Mesh(
         new THREE.TubeGeometry(curve, TUBE_SEGMENTS, 0.012, TUBE_SIDES, false),
-        new THREE.MeshBasicMaterial({ color: ARC, transparent: true, opacity: 0.5 }),
+        new THREE.MeshBasicMaterial({ color: node.color, transparent: true, opacity: 0.55 }),
       );
       arc.geometry.setDrawRange(0, stage.reduced ? indexCount : 0);
       group.add(arc);
@@ -251,14 +256,59 @@ export function MergeGraphCanvas() {
     // The merged commits themselves.
     const dots = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.098, 20, 14),
-      new THREE.MeshStandardMaterial({
-        color: INK.accent,
-        emissive: INK.accent,
-        emissiveIntensity: 0.85,
-        roughness: 0.35,
-      }),
+      new THREE.MeshBasicMaterial(),
       nodes.length,
     );
+    const tint = new THREE.Color();
+    nodes.forEach((node, i) => dots.setColorAt(i, tint.set(node.color)));
+
+    // A soft additive halo behind every commit, in its project's color.
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = glowCanvas.height = 64;
+    const ctx = glowCanvas.getContext('2d')!;
+    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.25, 'rgba(255,255,255,0.45)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+    const haloGeo = new THREE.BufferGeometry();
+    haloGeo.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(nodes.flatMap((n) => [n.x, 0.02, n.z]), 3),
+    );
+    haloGeo.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute(nodes.flatMap((n) => tint.set(n.color).toArray()), 3),
+    );
+    const haloMat = new THREE.PointsMaterial({
+      size: 1.5,
+      map: new THREE.CanvasTexture(glowCanvas),
+      vertexColors: true,
+      transparent: true,
+      opacity: stage.reduced ? 0.8 : 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const halos = new THREE.Points(haloGeo, haloMat);
+    halos.renderOrder = 3;
+    halos.frustumCulled = false;
+    group.add(halos);
+    const hubGlow = new THREE.PointsMaterial({
+      size: 2.6,
+      map: haloMat.map,
+      color: 0x8b7bff,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const hubGeo = new THREE.BufferGeometry();
+    hubGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, HUB_Y, 0], 3));
+    const hubHalo = new THREE.Points(hubGeo, hubGlow);
+    hubHalo.renderOrder = 3;
+    hubHalo.frustumCulled = false;
+    group.add(hubHalo);
     const dummy = new THREE.Object3D();
     const nodeScale: number[] = nodes.map(() => (stage.reduced ? 1 : 0));
     const nodeBump: number[] = nodes.map(() => 0);
@@ -275,11 +325,11 @@ export function MergeGraphCanvas() {
     // Pulses: a commit travelling from the fork to its merge.
     const pulseGeo = new THREE.SphereGeometry(0.045, 10, 8);
     const pulseMat = new THREE.MeshBasicMaterial({ color: INK.fg });
-    const pulses = [0, 1, 2].map((k) => {
+    const pulses = [0, 1, 2, 3, 4, 5].map((k) => {
       const mesh = new THREE.Mesh(pulseGeo, pulseMat);
       mesh.visible = false;
       group.add(mesh);
-      return { mesh, node: 0, t: -1, wait: 0.6 + k * 0.9 };
+      return { mesh, node: 0, t: -1, wait: 0.3 + k * 0.4 };
     });
 
     group.rotation.y = -0.5;
@@ -293,14 +343,14 @@ export function MergeGraphCanvas() {
     const setLit = (index: number) => {
       if (lit === index) return;
       if (lit >= 0) {
-        arcs[lit].material.color.setHex(ARC);
-        arcs[lit].material.opacity = 0.5;
+        arcs[lit].material.color.set(nodes[lit].color);
+        arcs[lit].material.opacity = 0.55;
         nodeBump[lit] = 0;
         writeNode(lit);
       }
       lit = index;
       if (lit >= 0) {
-        arcs[lit].material.color.setHex(INK.accent);
+        arcs[lit].material.color.setHex(INK.fg);
         arcs[lit].material.opacity = 1;
         nodeBump[lit] = 1;
         writeNode(lit);
@@ -312,13 +362,18 @@ export function MergeGraphCanvas() {
       const current = activeRef.current;
       const hold = turntable.dragging || pointerInside || current?.pinned;
       if (!turntable.dragging && !stage!.reduced) {
-        if (!hold) turntable.angle += dt * 0.05;
+        if (!hold) turntable.angle += dt * 0.12;
         else if (Math.abs(turntable.velocity) > 0.0005 && !pointerInside) {
           turntable.angle += turntable.velocity;
         }
         turntable.velocity *= 0.92;
       }
       group.rotation.y = turntable.angle;
+      if (!stage!.reduced) {
+        haloMat.opacity = Math.min((t / (BUILD_SECONDS + 0.8)) * 0.8, 0.8) * (0.85 + Math.sin(t * 1.6) * 0.15);
+        hubGlow.opacity = 0.75 + Math.sin(t * 2.2) * 0.2;
+        hub.rotation.y = t * 0.6;
+      }
 
       // Build-up in merge order, then idle pulses.
       let matricesDirty = false;
@@ -349,7 +404,7 @@ export function MergeGraphCanvas() {
           pulse.t += dt / 1.3;
           if (pulse.t >= 1) {
             pulse.t = -1;
-            pulse.wait = 0.8 + Math.random() * 1.6;
+            pulse.wait = 0.2 + Math.random() * 0.9;
             pulse.mesh.visible = false;
             if (pulse.node !== lit) nodeBump[pulse.node] = 0.8;
             continue;
@@ -482,6 +537,7 @@ export function MergeGraphCanvas() {
           className="stage-label"
           aria-hidden="true"
         >
+          <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: sector.color, boxShadow: `0 0 8px ${sector.color}` }} />
           {sector.short}
           <span className="meta ml-1">{sector.count}</span>
         </span>
@@ -501,7 +557,7 @@ export function MergeGraphCanvas() {
         {node && (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className="pr">
+              <span className="pr" style={{ color: node.color }}>
                 <GitMerge className="h-3.5 w-3.5" strokeWidth={1.5} />#{node.number}
               </span>
               <span className="meta">merged {shortDate(node.merged)}</span>

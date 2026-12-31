@@ -2,7 +2,7 @@ import { OFFERS_AND_CREDENTIALS } from '../data/portfolioData';
 
 export function CredentialsStrip() {
   return (
-    <section className="border-b border-line bg-deep" aria-label="Offers and upstream projects">
+    <section className="border-b border-line bg-deep/70" aria-label="Offers and upstream projects">
       <ul className="shell grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {OFFERS_AND_CREDENTIALS.map((item) => (
           <li

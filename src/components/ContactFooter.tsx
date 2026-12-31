@@ -30,12 +30,12 @@ export function ContactFooter() {
   ];
 
   return (
-    <footer id="contact" className="py-16 sm:py-24">
+    <footer id="contact" className="relative z-10 py-16 sm:py-24">
       <div className="shell">
         <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <h2 className="text-[36px] font-medium leading-[1.08] tracking-[-0.02em] text-fg sm:text-[56px] sm:tracking-[-0.03em]">
-              Get in touch
+              Get in <span className="grad-text">touch</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-7 text-fg2">
               Always up for talking distributed systems, multi-agent engineering, or open source work

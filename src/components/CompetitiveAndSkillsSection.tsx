@@ -19,7 +19,7 @@ export function CompetitiveAndSkillsSection() {
                 href={cp.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col rounded-2xl border border-line bg-card p-6 transition-colors duration-150 ease-out hover:border-line2"
+                className="group flex flex-col spot rounded-2xl border border-line bg-card/80 backdrop-blur-md p-6 transition-colors duration-150 ease-out hover:border-line2"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm leading-5 text-fg2">{cp.platform}</span>
@@ -39,7 +39,7 @@ export function CompetitiveAndSkillsSection() {
         </div>
       </section>
 
-      <section id="skills" className="border-b border-line bg-deep py-16 sm:py-24">
+      <section id="skills" className="border-b border-line bg-deep/60 py-16 sm:py-24">
         <div className="shell grid gap-x-12 gap-y-16 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="h-section">Tech stack and fundamentals</h2>

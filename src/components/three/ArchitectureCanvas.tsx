@@ -41,6 +41,17 @@ const NODES: ArchNode[] = [
   { id: 's3', label: 'S3', kind: 'store', position: at(STORE_RADIUS, 0.74, -1.45) },
 ];
 
+const NODE_COLOR: Record<ArchNodeId, number> = {
+  gateway: 0xf2a93b,
+  auth: 0x3ad6ff,
+  billing: 0x76e05a,
+  agent: 0x8b7bff,
+  chat: 0xff5fa2,
+  redis: 0xff6b6b,
+  qdrant: 0x5b8cff,
+  s3: 0xff8a4c,
+};
+
 const EDGES: [ArchNodeId, ArchNodeId][] = [
   ['gateway', 'auth'],
   ['gateway', 'billing'],
@@ -110,7 +121,9 @@ export function ArchitectureCanvas({ focus }: ArchitectureCanvasProps) {
       const position = new THREE.Vector3(...node.position);
       positions.set(node.id, position);
       const material = new THREE.MeshStandardMaterial({
-        color: node.kind === 'gateway' ? INK.fg : node.kind === 'service' ? 0x7c88a6 : 0x454f68,
+        color: NODE_COLOR[node.id],
+        emissive: NODE_COLOR[node.id],
+        emissiveIntensity: node.kind === 'gateway' ? 0.45 : 0.22,
         roughness: node.kind === 'gateway' ? 0.3 : 0.55,
         metalness: node.kind === 'store' ? 0.35 : 0.1,
         transparent: true,
@@ -143,9 +156,9 @@ export function ArchitectureCanvas({ focus }: ArchitectureCanvasProps) {
       const packet = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 14, 10),
         new THREE.MeshStandardMaterial({
-          color: INK.accent,
-          emissive: INK.accent,
-          emissiveIntensity: 0.6,
+          color: INK.fg,
+          emissive: NODE_COLOR[to],
+          emissiveIntensity: 1.2,
           roughness: 0.3,
           transparent: true,
         }),
@@ -160,7 +173,7 @@ export function ArchitectureCanvas({ focus }: ArchitectureCanvasProps) {
 
     function frame(dt: number) {
       if (!turntable.dragging && !stage!.reduced) {
-        turntable.angle += dt * 0.08 + turntable.velocity;
+        turntable.angle += dt * 0.22 + turntable.velocity;
         turntable.velocity *= 0.92;
       }
       group.rotation.y = turntable.angle;

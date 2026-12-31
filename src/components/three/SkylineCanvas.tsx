@@ -84,17 +84,20 @@ export function SkylineCanvas({ days, highlight, onHover }: SkylineCanvasProps) 
       count === 0 ? 0.05 : 0.14 + Math.sqrt(count / max) * 1.7,
     );
     // One hue, brighter with more contributions, matching the calendar below.
-    const cold = new THREE.Color().setHSL(0.1, 0.62, 0.3);
-    const hot = new THREE.Color().setHSL(0.1, 0.9, 0.6);
+    const stops = [0x2f7fd6, 0x8b7bff, 0xff5fa2, 0xf2a93b].map((c) => new THREE.Color(c));
+    const ramp = (v: number) => {
+      const x = Math.min(Math.max(v, 0), 0.999) * 3;
+      return stops[Math.floor(x)].clone().lerp(stops[Math.floor(x) + 1], x % 1);
+    };
     const empty = new THREE.Color(INK.raised);
     const white = new THREE.Color(INK.fg);
     const colors = days.map(([, count]) =>
-      count === 0 ? empty.clone() : cold.clone().lerp(hot, Math.sqrt(count / max)),
+      count === 0 ? empty.clone() : ramp(Math.sqrt(count / max)),
     );
 
     const columns = new THREE.InstancedMesh(
       new THREE.BoxGeometry(CELL * 0.8, 1, CELL * 0.8),
-      new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.05 }),
+      new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.05, emissive: 0x16122e }),
       days.length,
     );
     const dummy = new THREE.Object3D();

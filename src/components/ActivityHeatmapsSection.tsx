@@ -13,7 +13,7 @@ const CALENDAR_URL = 'https://github-contributions-api.jogruber.de/v4/Dhruv-Sh-g
 const DSA_SUBMISSIONS_2026 = 952;
 const DSA_LONGEST_STREAK_DAYS = 62;
 
-const LEVELS = ['bg-raised', 'bg-accent/25', 'bg-accent/45', 'bg-accent/70', 'bg-accent'];
+const LEVELS = ['bg-raised', 'bg-[#2f7fd6]', 'bg-violet', 'bg-pink', 'bg-accent'];
 
 function formatDay(iso: string) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -95,7 +95,7 @@ export function ActivityHeatmapsSection() {
           }
         />
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-card">
+        <div className="mt-10 overflow-hidden spot rounded-2xl border border-line bg-card/80 backdrop-blur-md">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-line p-5 sm:grid-cols-4 sm:p-6">
             {figures.map(([label, value]) => (
               <div key={label} className="flex flex-col-reverse gap-1">

@@ -29,8 +29,16 @@ export function OpenSourceSection() {
         {/* One row per project, opening to its merged pull requests */}
         <div className="mt-10 border-y border-line">
           {OPEN_SOURCE_CONTRIBUTIONS.map((item) => (
-            <details key={item.repo} className="group border-b border-line last:border-b-0">
-              <summary className="grid list-none gap-x-6 gap-y-3 py-5 transition-colors duration-150 ease-out hover:bg-card sm:-mx-4 sm:px-4 lg:grid-cols-12 lg:items-center">
+            <details
+              key={item.repo}
+              className="group relative border-b border-line last:border-b-0"
+              style={{ ['--hue' as string]: item.color }}
+            >
+              <span
+                className="absolute -left-4 top-3 bottom-3 hidden w-[3px] origin-center scale-y-0 rounded-full bg-[var(--hue)] shadow-[0_0_16px_var(--hue)] transition-transform duration-300 ease-out group-hover:scale-y-100 group-open:scale-y-100 sm:block"
+                aria-hidden="true"
+              />
+              <summary className="grid list-none gap-x-6 gap-y-3 py-5 transition-colors duration-150 ease-out hover:bg-card/70 sm:-mx-4 sm:px-4 lg:grid-cols-12 lg:items-center">
                 <div className="flex min-w-0 items-center gap-3 lg:col-span-4">
                   <img
                     src={`https://github.com/${item.repo.split('/')[0]}.png?size=80`}
@@ -51,7 +59,7 @@ export function OpenSourceSection() {
                 <p className="text-sm leading-[22px] text-fg2 lg:col-span-6">{item.summary}</p>
 
                 <div className="flex items-center justify-between gap-3 lg:col-span-2 lg:justify-end">
-                  <span className="pr">
+                  <span className="pr text-[var(--hue)]">
                     <GitMerge className="h-4 w-4" strokeWidth={1.5} />
                     {item.mergedPrs.length} merged
                   </span>
@@ -71,7 +79,7 @@ export function OpenSourceSection() {
                       rel="noreferrer"
                       className="flex gap-3 py-2 text-sm leading-5 text-fg2 transition-colors duration-150 ease-out hover:text-fg"
                     >
-                      <span className="pr w-14 shrink-0">#{pr.number}</span>
+                      <span className="pr w-14 shrink-0 text-[var(--hue)]">#{pr.number}</span>
                       <span>{pr.title}</span>
                     </a>
                   </li>
@@ -81,28 +89,32 @@ export function OpenSourceSection() {
           ))}
         </div>
 
-        <div className="mt-12 grid gap-x-8 gap-y-4 lg:grid-cols-12">
+        <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h3 className="text-base font-medium leading-6 text-fg">In review</h3>
             <p className="mt-1 text-sm leading-5 text-fg2">
               Pull requests submitted to {OPEN_SOURCE_IN_REVIEW.length} more projects, not merged yet.
             </p>
           </div>
-          <div className="lg:col-span-8">
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {OPEN_SOURCE_IN_REVIEW.map((project) => (
-                <li key={project.repo}>
-                  <a
-                    href={`https://github.com/${project.repo}/pulls?q=${encodeURIComponent('is:pr author:Dhruv-Sh-git')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm leading-6 text-fg2 underline decoration-line2 underline-offset-4 transition-colors duration-150 ease-out hover:text-fg"
-                  >
-                    {project.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="min-w-0 lg:col-span-8">
+            <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+              <ul className="marquee">
+                {[...OPEN_SOURCE_IN_REVIEW, ...OPEN_SOURCE_IN_REVIEW].map((project, i) => (
+                  <li key={`${project.repo}-${i}`} className="pr-3" aria-hidden={i >= OPEN_SOURCE_IN_REVIEW.length}>
+                    <a
+                      href={`https://github.com/${project.repo}/pulls?q=${encodeURIComponent('is:pr author:Dhruv-Sh-git')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={i >= OPEN_SOURCE_IN_REVIEW.length ? -1 : undefined}
+                      className="flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-card/70 px-4 text-sm leading-5 text-fg2 transition-colors duration-150 ease-out hover:border-violet hover:text-fg"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
+                      {project.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p className="mt-6 max-w-xl text-sm leading-[22px] text-fg2">
               I also build and maintain my own full-stack, AI-agent and competitive-programming
               repositories, and mentor student developers.

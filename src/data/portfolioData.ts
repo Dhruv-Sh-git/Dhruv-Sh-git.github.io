@@ -26,6 +26,7 @@ export const PROFILE = {
 export const OPEN_SOURCE_CONTRIBUTIONS = [
   {
     repo: 'apache/iceberg-python',
+    color: '#f2a93b',
     short: 'Iceberg',
     title: 'Apache Iceberg (PyIceberg)',
     language: 'Python',
@@ -61,6 +62,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'kubernetes-sigs/inference-perf',
+    color: '#3ad6ff',
     short: 'inference-perf',
     title: 'Kubernetes SIGs inference-perf',
     language: 'Python',
@@ -82,6 +84,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'microsoft/agent-framework',
+    color: '#8b7bff',
     short: 'Agent Framework',
     title: 'Microsoft Agent Framework',
     language: 'Python',
@@ -99,6 +102,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'NVIDIA/NeMo-Relay',
+    color: '#76e05a',
     short: 'NeMo Relay',
     title: 'NVIDIA NeMo Relay',
     language: 'Rust',
@@ -119,6 +123,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'aws-powertools/powertools-lambda-typescript',
+    color: '#ff8a4c',
     short: 'Powertools',
     title: 'Powertools for AWS Lambda',
     language: 'TypeScript',
@@ -135,6 +140,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'comet-ml/opik',
+    color: '#ff5fa2',
     short: 'Opik',
     title: 'Comet Opik',
     language: 'TypeScript',
@@ -147,6 +153,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'Automattic/mongoose',
+    color: '#4cc38a',
     short: 'Mongoose',
     title: 'Mongoose',
     language: 'JavaScript',
@@ -158,6 +165,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'huggingface/huggingface_hub',
+    color: '#ffd84d',
     short: 'Hugging Face Hub',
     title: 'Hugging Face Hub',
     language: 'Python',
@@ -169,6 +177,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'kubernetes-sigs/kubespray',
+    color: '#5b8cff',
     short: 'Kubespray',
     title: 'Kubespray',
     language: 'Python',
@@ -181,6 +190,7 @@ export const OPEN_SOURCE_CONTRIBUTIONS = [
   },
   {
     repo: 'GoogleCloudPlatform/k8s-aibom',
+    color: '#ff6b6b',
     short: 'k8s-aibom',
     title: 'Google Cloud k8s-aibom',
     language: 'Go',

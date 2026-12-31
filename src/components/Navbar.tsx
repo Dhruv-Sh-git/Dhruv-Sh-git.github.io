@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
@@ -18,12 +18,24 @@ const NAV_ITEMS = [
 
 export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${window.scrollY / max})`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-line bg-page/70 backdrop-blur-md">
+      <div ref={progressRef} className="progress" aria-hidden="true" />
       <div className="shell flex h-14 items-center justify-between gap-4">
         <a href="#top" className="flex items-center gap-3 text-base font-medium leading-none text-fg">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-fg font-mono text-xs font-medium text-deep">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--color-accent),var(--color-pink),var(--color-violet))] font-mono text-xs font-medium text-deep">
             DS
           </span>
           <span>Dhruv Shaswat</span>

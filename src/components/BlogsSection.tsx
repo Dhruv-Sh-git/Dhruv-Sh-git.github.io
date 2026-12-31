@@ -188,7 +188,7 @@ export function BlogsSection() {
   const [activePost, setActivePost] = useState<BlogPost | null>(null);
 
   return (
-    <section id="blogs" className="border-b border-line bg-deep py-16 sm:py-24">
+    <section id="blogs" className="border-b border-line bg-deep/60 py-16 sm:py-24">
       <div className="shell">
         <SectionHeader
           title="Engineering blog"

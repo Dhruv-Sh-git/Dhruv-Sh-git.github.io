@@ -4,7 +4,7 @@ import { SectionHeader } from './SectionHeader';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="border-b border-line bg-deep py-16 sm:py-24">
+    <section id="experience" className="border-b border-line bg-deep/60 py-16 sm:py-24">
       <div className="shell">
         <SectionHeader title="Experience" />
 

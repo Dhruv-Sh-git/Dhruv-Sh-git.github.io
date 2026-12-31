@@ -6,9 +6,25 @@ import {
   PROFILE,
   TELEMETRY_METRICS,
 } from '../data/portfolioData';
+import { CountUp } from './CountUp';
 import { Lazy3D } from './Lazy3D';
 
 const MergeGraphCanvas = lazy(() => import('./three/MergeGraphCanvas'));
+
+const HEADLINE: [string, boolean][] = [
+  ['I', false],
+  ['build', false],
+  ['multi\u2011agent', true],
+  ['backends', true],
+  ['and', false],
+  ['fix', false],
+  ['the', false],
+  ['open', true],
+  ['source', true],
+  ['they', false],
+  ['run', false],
+  ['on', false],
+];
 
 export function HeroSection() {
   return (
@@ -28,10 +44,23 @@ export function HeroSection() {
               <br />
               Full-stack and AI systems engineer, BIT Mesra ’27
             </p>
+            <span className="ml-2 hidden items-center gap-2 rounded-full border border-line2 bg-card/70 px-3 py-1 text-xs leading-4 text-fg2 sm:inline-flex">
+              <span className="live-dot" />
+              Shipping upstream
+            </span>
           </div>
 
           <h1 className="mt-8 text-balance text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-fg sm:text-[56px] sm:tracking-[-0.03em] xl:text-[60px]">
-            I build multi{'\u2011'}agent backends and fix the open source they run on
+            {HEADLINE.map(([word, bright], i) => (
+              <span key={i}>
+                <span
+                  className={`hero-word ${bright ? 'grad-text' : ''}`}
+                  style={{ animationDelay: `${120 + i * 60}ms, 0s` }}
+                >
+                  {word}
+                </span>{' '}
+              </span>
+            ))}
           </h1>
 
           <p className="mt-6 max-w-[34rem] text-lg leading-7 text-fg2">
@@ -67,13 +96,13 @@ export function HeroSection() {
         </div>
       </div>
 
-      <div className="border-t border-line">
+      <div className="relative z-10 border-t border-line bg-page/50 backdrop-blur-sm">
         <dl className="shell grid grid-cols-2 gap-x-6 gap-y-6 py-6 sm:grid-cols-3 lg:h-28 lg:grid-cols-5 lg:items-center lg:py-0">
           {TELEMETRY_METRICS.map((metric) => (
             <div key={metric.label} className="flex flex-col-reverse gap-1">
               <dt className="text-[13px] leading-5 text-fg2">{metric.label}</dt>
               <dd className="font-mono text-[28px] font-medium leading-none tabular-nums text-fg">
-                {metric.value}
+                <CountUp value={metric.value} />
               </dd>
             </div>
           ))}

@@ -30,7 +30,7 @@ export function SystemsSection() {
         />
 
         {featured && (
-          <article className="mt-10 overflow-hidden rounded-2xl border border-line bg-card">
+          <article className="mt-10 overflow-hidden spot rounded-2xl border border-line bg-card/80 backdrop-blur-md">
             <div className="grid lg:grid-cols-12">
               <div className="p-6 sm:p-8 lg:col-span-6">
                 <p className="meta">{featured.tagline}</p>
